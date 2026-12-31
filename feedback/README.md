@@ -1,5 +1,5 @@
 # Feedback
 
-O que as pessoas escrevem na aba **Feedback** da Desforra. Cada ficheiro é a cópia de um pedido, com o número dele nos [Issues](https://github.com/cardal013/desforra/issues), que é onde se responde e se marca como resolvido.
+What people write in the **Feedback** tab of Desforra. Each file is a copy of an [issue](https://github.com/cardal013/desforra/issues) and has its number; replies happen there.
 
-Os ficheiros são criados sozinhos por `.github/workflows/feedback.yml`.
+The files are created automatically by `.github/workflows/feedback.yml`.

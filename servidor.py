@@ -27,8 +27,8 @@ PORTA = int(os.environ.get("DESFORRA_PORTA", "8764"))
 PASTA_APP = Path(__file__).resolve().parent
 PASTA_WEB = PASTA_APP / "web"
 RAMO_DA_APP = "main"
-# O que muda nestas pastas não chega à app, por isso não conta como atualização.
-FORA_DAS_ATUALIZACOES = (":!feedback", ":!.github")
+# O que muda aqui não chega à app, por isso não conta como atualização.
+FORA_DAS_ATUALIZACOES = (":!feedback", ":!.github", ":!README.md")
 
 ESPERA_REDE_S = 25
 ESPERA_GIT_S = 90
@@ -373,7 +373,7 @@ def atualizar():
         juncao = correr_git("merge", "--ff-only", f"origin/{RAMO_DA_APP}", pode_falhar=True)
     if juncao.returncode != 0:
         raise ErroParaMostrar("Não consegui atualizar, porque há ficheiros da app alterados neste computador. "
-                              "Vê no README a parte \"Se a atualização falhar\".")
+                              "Vê no README a parte \"If the update fails\".")
     arrancar_outro_servidor()
     return {}
 

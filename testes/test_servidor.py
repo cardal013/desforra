@@ -278,7 +278,8 @@ class TesteAtualizar(unittest.TestCase):
         servidor.arrancar_outro_servidor.assert_called_once()
         self.assertEqual(servidor.procurar_atualizacao(), {"novidades": []})
 
-    def test_o_feedback_nao_e_uma_atualizacao(self):
+    def test_o_feedback_e_o_readme_nao_sao_uma_atualizacao(self):
+        self.publicar("README.md", "olá", "README")
         self.publicar("feedback/0001.md", "olá", "Feedback 1")
         self.assertEqual(servidor.procurar_atualizacao(), {"novidades": []})
 
