@@ -1,6 +1,7 @@
 // Procura versões novas da app no GitHub e instala-as quando a pessoa aceita.
 import { avisar, criar } from "./dom.js";
 import { pedir } from "./loja.js";
+import { t } from "./idioma.js";
 
 const MS_ENTRE_PROCURAS = 60 * 60_000;
 const MS_ENTRE_TENTATIVAS = 500;
@@ -28,25 +29,25 @@ async function esperarPeloServidorNovo() {
       // Entre um servidor e o outro não há resposta.
     }
   }
-  throw new Error("A app foi atualizada, mas não voltou a arrancar. Fecha a janela e abre-a outra vez.");
+  throw new Error(t`A app foi atualizada, mas não voltou a arrancar. Fecha a janela e abre-a outra vez.`);
 }
 
 function perguntar() {
-  const instalar = criar("button", { class: "principal", onclick: atualizar }, "Atualizar agora");
-  const depois = criar("button", { onclick: () => janela.close() }, "Depois");
+  const instalar = criar("button", { class: "principal", onclick: atualizar }, t`Atualizar agora`);
+  const depois = criar("button", { onclick: () => janela.close() }, t`Depois`);
   const aMais = novidades.length - MAXIMO_DE_NOVIDADES;
-  const janela = criar("dialog", { "aria-label": "Atualização", onclose: () => janela.remove(), oncancel: (evento) => { if (emCurso) { evento.preventDefault(); } } },
-    criar("h1", {}, "Há uma versão nova da Desforra"),
+  const janela = criar("dialog", { "aria-label": t`Atualização`, onclose: () => janela.remove(), oncancel: (evento) => { if (emCurso) { evento.preventDefault(); } } },
+    criar("h1", {}, t`Há uma versão nova da Desforra`),
     criar("ul", { class: "novidades" }, novidades.slice(0, MAXIMO_DE_NOVIDADES).map((novidade) => criar("li", {}, novidade)),
-      aMais > 0 ? criar("li", { class: "fraco" }, `e mais ${aMais}`) : null),
-    criar("p", { class: "fraco" }, "Demora uns segundos. As tuas partidas ficam como estão."),
+      aMais > 0 ? criar("li", { class: "fraco" }, t`e mais ${aMais}`) : null),
+    criar("p", { class: "fraco" }, t`Demora uns segundos. As tuas partidas ficam como estão.`),
     criar("div", { class: "fila" }, instalar, depois));
 
   async function atualizar() {
     emCurso = true;
     instalar.disabled = true;
     depois.disabled = true;
-    instalar.textContent = "A atualizar…";
+    instalar.textContent = t`A atualizar…`;
     try {
       await pedir("POST", "/api/atualizar", {});
       await esperarPeloServidorNovo();

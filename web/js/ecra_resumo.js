@@ -4,24 +4,27 @@ import { loja } from "./loja.js";
 import { TEMAS } from "./estatisticas.js";
 import { contasDoRating, diaDeHoje, diasComPartidas, partidasComRating, resumirDia } from "./resumo.js";
 import { LETRA_RESULTADO, NOME_RITMO, variacoesDeRating } from "./ecra_partidas.js";
+import { regiao, t } from "./idioma.js";
 
 const MS_POR_DIA = 24 * 3600 * 1000;
 
 const TREINOS = {
   fechar: {
-    titulo: "Fechar os jogos ganhos",
-    porque: (quantos) => (quantos === 1 ? "Tiveste 1 jogo ganho que fugiu." : `Tiveste ${quantos} jogos ganhos que fugiram.`),
-    conselho: "Quando estiveres a ganhar, antes de largar a peça pergunta: que xeques e capturas tem ele depois disto?",
+    titulo: t`Fechar os jogos ganhos`,
+    porque: (quantos) => (quantos === 1 ? t`Tiveste 1 jogo ganho que fugiu.` : t`Tiveste ${quantos} jogos ganhos que fugiram.`),
+    conselho: t`Quando estiveres a ganhar, antes de largar a peça pergunta: que xeques e capturas tem ele depois disto?`,
   },
   relogio: {
-    titulo: "O relógio",
-    porque: (quantos) => (quantos === 1 ? "Perdeste 1 partida no tempo." : `Perdeste ${quantos} partidas no tempo.`),
-    conselho: "Gasta menos nas jogadas calmas. A 5 minutos, tenta chegar à jogada 25 com 1:30.",
+    titulo: t`O relógio`,
+    porque: (quantos) => (quantos === 1 ? t`Perdeste 1 partida no tempo.` : t`Perdeste ${quantos} partidas no tempo.`),
+    conselho: t`Gasta menos nas jogadas calmas. A 5 minutos, tenta chegar à jogada 25 com 1:30.`,
   },
   calma: {
-    titulo: "Jogar com calma",
-    porque: (quantos) => `Em ${quantos} ${quantos === 1 ? "partida que não ganhaste erraste" : "partidas que não ganhaste erraste"} em 5 segundos ou menos, com tempo de sobra.`,
-    conselho: "Se ainda tens tempo, olha para o tabuleiro todo antes de jogar.",
+    titulo: t`Jogar com calma`,
+    porque: (quantos) => (quantos === 1
+      ? t`Em 1 partida que não ganhaste erraste em 5 segundos ou menos, com tempo de sobra.`
+      : t`Em ${quantos} partidas que não ganhaste erraste em 5 segundos ou menos, com tempo de sobra.`),
+    conselho: t`Se ainda tens tempo, olha para o tabuleiro todo antes de jogar.`,
   },
 };
 
@@ -32,20 +35,20 @@ function treinoDoDia({ chave, quantos, tema }) {
   }
   return {
     titulo: TEMAS[tema].nome,
-    porque: `Foi o erro que mais repetiste: ${quantos} ${quantos === 1 ? "vez" : "vezes"}.`,
-    conselho: "Faz os puzzles de hoje no Correct yourself.",
+    porque: quantos === 1 ? t`Foi o erro que mais repetiste: 1 vez.` : t`Foi o erro que mais repetiste: ${quantos} vezes.`,
+    conselho: t`Faz os puzzles de hoje no Correct yourself.`,
   };
 }
 
 function nomeDoDia(dia) {
   const agora = Date.now();
   if (dia === diaDeHoje(agora)) {
-    return "Hoje";
+    return t`Hoje`;
   }
   if (dia === diaDeHoje(agora - MS_POR_DIA)) {
-    return "Ontem";
+    return t`Ontem`;
   }
-  return new Date(`${dia}T12:00`).toLocaleDateString("pt-PT", { weekday: "long", day: "numeric", month: "long" });
+  return new Date(`${dia}T12:00`).toLocaleDateString(regiao(), { weekday: "long", day: "numeric", month: "long" });
 }
 
 function mosaico(nome, valor, detalhe = null) {
@@ -62,19 +65,19 @@ function numeroDaJogada({ jogada, indice }) {
 
 function oQueAconteceu(jogo) {
   if (jogo.noTempo) {
-    return "Acabou-se o tempo com o jogo ganho.";
+    return t`Acabou-se o tempo com o jogo ganho.`;
   }
   const { jogada } = jogo;
   let demora = "";
   if (jogada.gasto !== null) {
-    demora = jogada.gasto < 1 ? " em menos de 1 s" : ` em ${numero(jogada.gasto, 0)} s`;
+    demora = jogada.gasto < 1 ? t` em menos de 1 s` : t` em ${numero(jogada.gasto, 0)} s`;
   }
-  return `Tinhas ${jogada.vantagem_antes} % e jogaste ${numeroDaJogada(jogo)}${demora}. A melhor era ${sanComFiguras(jogada.melhor_san)}.`;
+  return t`Tinhas ${jogada.vantagem_antes} % e jogaste ${numeroDaJogada(jogo)}${demora}. A melhor era ${sanComFiguras(jogada.melhor_san)}.`;
 }
 
 function linhaDaPartida(partida, texto, destino) {
   return criar("a", { class: "linha-resumo", href: destino },
-    criar("span", { class: `resultado ${partida.resultado}`, title: partida.motivo }, LETRA_RESULTADO[partida.resultado]),
+    criar("span", { class: `resultado ${partida.resultado}`, title: t(partida.motivo) }, LETRA_RESULTADO[partida.resultado]),
     criar("b", {}, adversarioDe(partida).nome),
     criar("span", { class: "fraco" }, texto));
 }
@@ -99,11 +102,11 @@ function mosaicosDeRating(partidas) {
     }
     const { total, porPartida, porVitoria, porDerrota } = contasDoRating(doRitmo, variacoes);
     const classe = total > 0 ? "subiu" : total < 0 ? "desceu" : "";
-    const medias = [porVitoria === null ? null : `${comSinal(porVitoria)} por W`, porDerrota === null ? null : `${comSinal(porDerrota)} por L`];
-    return mosaico(`Rating ${NOME_RITMO[ritmo] ?? ""}`, String(doRitmo[0][doRitmo[0].cor_minha].rating),
+    const medias = [porVitoria === null ? null : t`${comSinal(porVitoria)} por W`, porDerrota === null ? null : t`${comSinal(porDerrota)} por L`];
+    return mosaico(t`Rating ${NOME_RITMO[ritmo] ?? ""}`, String(doRitmo[0][doRitmo[0].cor_minha].rating),
       criar("div", { class: "medias-rating" },
-        criar("span", { class: `variacao ${classe}` }, `${comSinal(total)} no dia · ${comSinal(porPartida)} por partida`),
-        criar("span", { class: "fraco", title: "Média de pontos em cada vitória e em cada derrota" }, medias.filter((media) => media !== null).join(" · "))));
+        criar("span", { class: `variacao ${classe}` }, t`${comSinal(total)} no dia · ${comSinal(porPartida)} por partida`),
+        criar("span", { class: "fraco", title: t`Média de pontos em cada vitória e em cada derrota` }, medias.filter((media) => media !== null).join(" · "))));
   });
 }
 
@@ -120,10 +123,10 @@ export function ecraResumo(raiz) {
   let diaEscolhido = null;
   const conteudo = criar("div", { class: "resumo-dia" });
   const titulo = criar("h2", {});
-  const botaoAntes = criar("button", { "aria-label": "Dia anterior", title: "Dia anterior", onclick: () => mudarDia(1) }, icone(ICONES.anterior));
-  const botaoDepois = criar("button", { "aria-label": "Dia seguinte", title: "Dia seguinte", onclick: () => mudarDia(-1) }, icone(ICONES.seguinte));
+  const botaoAntes = criar("button", { "aria-label": t`Dia anterior`, title: t`Dia anterior`, onclick: () => mudarDia(1) }, icone(ICONES.anterior));
+  const botaoDepois = criar("button", { "aria-label": t`Dia seguinte`, title: t`Dia seguinte`, onclick: () => mudarDia(-1) }, icone(ICONES.seguinte));
   const navegacao = criar("div", { class: "escolha-dia" }, botaoAntes, titulo, botaoDepois);
-  raiz.append(criar("div", { class: "titulo-partidas" }, criar("h1", {}, "Resumo do dia"), navegacao), conteudo);
+  raiz.append(criar("div", { class: "titulo-partidas" }, criar("h1", {}, t`Resumo do dia`), navegacao), conteudo);
 
   function mudarDia(passo) {
     const dias = diasComPartidas(partidasDoResumo());
@@ -135,7 +138,7 @@ export function ecraResumo(raiz) {
     const dias = diasComPartidas(partidasDoResumo());
     navegacao.hidden = dias.length === 0;
     if (dias.length === 0) {
-      conteudo.replaceChildren(criar("div", { class: "vazio" }, "Ainda não há partidas com rating."));
+      conteudo.replaceChildren(criar("div", { class: "vazio" }, t`Ainda não há partidas com rating.`));
       return;
     }
     const dia = diaEscolhido ?? dias[0];
@@ -148,24 +151,24 @@ export function ecraResumo(raiz) {
     const treino = resumo.treino === null ? null : treinoDoDia(resumo.treino);
     const aindaNaoJogou = diaEscolhido === null && dia !== diaDeHoje(Date.now());
     conteudo.replaceChildren(...[
-      aindaNaoJogou ? criar("p", { class: "fraco" }, "Hoje ainda não há partidas com rating. Este é o último dia em que jogaste.") : null,
-      resumo.porAnalisar === 0 ? null : criar("p", { class: "fraco" }, `${resumo.porAnalisar === 1 ? "Falta analisar 1 partida" : `Falta analisar ${resumo.porAnalisar} partidas`}. O resumo completa-se sozinho.`),
+      aindaNaoJogou ? criar("p", { class: "fraco" }, t`Hoje ainda não há partidas com rating. Este é o último dia em que jogaste.`) : null,
+      resumo.porAnalisar === 0 ? null : criar("p", { class: "fraco" }, t`${resumo.porAnalisar === 1 ? t`Falta analisar 1 partida` : t`Falta analisar ${resumo.porAnalisar} partidas`}. O resumo completa-se sozinho.`),
       treino === null ? null : criar("section", { class: "painel destaque" },
-        criar("span", { class: "fraco" }, "A treinar"),
+        criar("span", { class: "fraco" }, t`A treinar`),
         criar("h2", {}, treino.titulo),
         criar("p", {}, `${treino.porque} ${treino.conselho}`)),
       criar("div", { class: "mosaicos" },
-        mosaico("Partidas", String(resumo.partidas.length), criar("span", { class: "fraco" }, `${resumo.vitorias} W · ${resumo.empates} D · ${resumo.derrotas} L`)),
+        mosaico(t`Partidas`, String(resumo.partidas.length), criar("span", { class: "fraco" }, `${resumo.vitorias} W · ${resumo.empates} D · ${resumo.derrotas} L`)),
         mosaicosDeRating(resumo.partidas),
-        mosaico("Precisão média", resumo.precisao === null ? "–" : `${numero(resumo.precisao)} %`),
-        mosaico("Derrotas no tempo", String(resumo.derrotasNoTempo)),
-        mosaico("Erros à pressa", String(resumo.errosAPressa), criar("span", { class: "fraco" }, "5 s ou menos, com tempo"))),
-      seccao("Jogos ganhos que fugiram", "Chegaste a ter 85 % de hipóteses ou mais. Carrega para ver a jogada.",
+        mosaico(t`Precisão média`, resumo.precisao === null ? "–" : `${numero(resumo.precisao)} %`),
+        mosaico(t`Derrotas no tempo`, String(resumo.derrotasNoTempo)),
+        mosaico(t`Erros à pressa`, String(resumo.errosAPressa), criar("span", { class: "fraco" }, t`5 s ou menos, com tempo`))),
+      seccao(t`Jogos ganhos que fugiram`, t`Chegaste a ter 85 % de hipóteses ou mais. Carrega para ver a jogada.`,
         resumo.fugiram.map((jogo) => linhaDaPartida(jogo.partida, oQueAconteceu(jogo), linkDoMomento(jogo)))),
-      seccao("Brilhantes", null, resumo.brilhantes.map((momento) => linhaDaPartida(momento.partida, numeroDaJogada(momento), linkDoMomento(momento)))),
-      seccao("Todas as partidas do dia", null, resumo.partidas.map((partida) => {
+      seccao(t`Brilhantes`, null, resumo.brilhantes.map((momento) => linhaDaPartida(momento.partida, numeroDaJogada(momento), linkDoMomento(momento)))),
+      seccao(t`Todas as partidas do dia`, null, resumo.partidas.map((partida) => {
         const precisao = partida.analise?.precisao[partida.cor_minha] ?? null;
-        const texto = [partida.motivo, precisao === null ? "por analisar" : `precisão ${numero(precisao)} %`].join(" · ");
+        const texto = [t(partida.motivo), precisao === null ? t`por analisar` : t`precisão ${numero(precisao)} %`].join(" · ");
         return linhaDaPartida(partida, texto, `#analise/${partida.id}`);
       })),
     ].filter((parte) => parte !== null));

@@ -9,6 +9,7 @@ import { criar, icone, medalha, sanComFiguras } from "./dom.js";
 import { letraDaCor } from "./estatisticas.js";
 import { tocarJogada } from "./som.js";
 import { Tabuleiro } from "./tabuleiro.js";
+import { t } from "./idioma.js";
 
 const MS_ATE_O_ADVERSARIO_JOGAR = 450;
 
@@ -41,14 +42,14 @@ function mostrarGrelha(raiz, pasta = null) {
 
   function cartao(abertura) {
     return criar("a", { class: "cartao-abertura", href: `#study/${abertura.id}` },
-      miniatura(abertura), criar("b", {}, criar("i", { class: `cor ${abertura.cor}`, title: `Jogas de ${abertura.cor}` }), abertura.nome));
+      miniatura(abertura), criar("b", {}, criar("i", { class: `cor ${abertura.cor}`, title: t`Jogas de ${t(abertura.cor)}` }), t(abertura.nome)));
   }
 
   function cartaoDaPasta({ id, nome, capa }) {
     const quantas = ABERTURAS.filter((abertura) => abertura.pasta === id).length;
     return criar("a", { class: "cartao-abertura cartao-pasta", href: `#study/${id}` },
       miniatura(ABERTURAS.find((abertura) => abertura.id === capa)),
-      criar("b", {}, icone(ICONES.pasta), nome, criar("span", { class: "fraco" }, `${quantas} variantes`)));
+      criar("b", {}, icone(ICONES.pasta), t(nome), criar("span", { class: "fraco" }, t`${quantas} variantes`)));
   }
 
   function acrescentar(titulo, cartoes) {
@@ -57,24 +58,24 @@ function mostrarGrelha(raiz, pasta = null) {
 
   if (pasta === null) {
     const soltas = ABERTURAS.filter((abertura) => abertura.pasta === undefined);
-    raiz.append(criar("h1", {}, "Study"));
-    acrescentar("Do teu plano", [...PASTAS.map(cartaoDaPasta), ...soltas.filter((abertura) => abertura.doPlano).map(cartao)]);
-    acrescentar("Outras de brancas", soltas.filter((abertura) => !abertura.doPlano && abertura.cor === "brancas").map(cartao));
-    acrescentar("Outras de pretas", soltas.filter((abertura) => !abertura.doPlano && abertura.cor === "pretas").map(cartao));
+    raiz.append(criar("h1", {}, t`Study`));
+    acrescentar(t`Do teu plano`, [...PASTAS.map(cartaoDaPasta), ...soltas.filter((abertura) => abertura.doPlano).map(cartao)]);
+    acrescentar(t`Outras de brancas`, soltas.filter((abertura) => !abertura.doPlano && abertura.cor === "brancas").map(cartao));
+    acrescentar(t`Outras de pretas`, soltas.filter((abertura) => !abertura.doPlano && abertura.cor === "pretas").map(cartao));
   } else {
     raiz.append(
       criar("div", { class: "fila titulo-pasta" },
-        criar("a", { class: "fraco", href: "#study", "aria-label": "Voltar ao Study", title: "Voltar ao Study" }, icone(ICONES.voltar)),
-        criar("h1", {}, pasta.nome)),
-      criar("p", { class: "fraco" }, pasta.ideia));
+        criar("a", { class: "fraco", href: "#study", "aria-label": t`Voltar ao Study`, title: t`Voltar ao Study` }, icone(ICONES.voltar)),
+        criar("h1", {}, t(pasta.nome))),
+      criar("p", { class: "fraco" }, t(pasta.ideia)));
     for (const grupo of pasta.grupos) {
-      acrescentar(grupo, ABERTURAS.filter((abertura) => abertura.pasta === pasta.id && abertura.grupo === grupo).map(cartao));
+      acrescentar(t(grupo), ABERTURAS.filter((abertura) => abertura.pasta === pasta.id && abertura.grupo === grupo).map(cartao));
     }
   }
   return () => miniaturas.forEach((tabuleiro) => tabuleiro.destroy());
 }
 
-const COMO_AVANCAR = "Avança com os botões ou com as setas do teclado. A seta verde mostra a jogada seguinte.";
+const COMO_AVANCAR = t`Avança com os botões ou com as setas do teclado. A seta verde mostra a jogada seguinte.`;
 
 function mostrarAbertura(raiz, abertura) {
   const jogadas = jogadasDaAbertura(abertura);
@@ -89,18 +90,18 @@ function mostrarAbertura(raiz, abertura) {
   const mensagem = criar("div", { class: "painel comentario", "aria-live": "polite" });
   // Ocupa o espaço do comentário mais comprido, para os botões não saírem do sítio.
   const reserva = criar("div", { class: "reserva", "aria-hidden": "true" }, [["", COMO_AVANCAR], ...abertura.jogadas].map(([, texto]) =>
-    criar("div", { class: "painel comentario" }, criar("span"), criar("div", {}, criar("b", {}, "–"), criar("div", {}, texto)))));
-  const botaoAnterior = criar("button", { onclick: () => irPara(feitas - 1) }, "Anterior");
-  const botaoProxima = criar("button", { onclick: () => irPara(feitas + 1) }, "Próxima");
-  const botaoDeMemoria = criar("button", { class: "principal", onclick: comecarDeMemoria }, "Repetir de memória");
+    criar("div", { class: "painel comentario" }, criar("span"), criar("div", {}, criar("b", {}, "–"), criar("div", {}, t(texto))))));
+  const botaoAnterior = criar("button", { onclick: () => irPara(feitas - 1) }, t`Anterior`);
+  const botaoProxima = criar("button", { onclick: () => irPara(feitas + 1) }, t`Próxima`);
+  const botaoDeMemoria = criar("button", { class: "principal", onclick: comecarDeMemoria }, t`Repetir de memória`);
   const botoes = criar("div", { class: "fila" });
   const lista = criar("div", { class: "painel jogadas-abertura" });
   raiz.append(
-    criar("div", { class: "fila" }, criar("h1", {}, abertura.nome), criarBotaoSom()),
+    criar("div", { class: "fila" }, criar("h1", {}, t(abertura.nome)), criarBotaoSom()),
     criar("div", { class: "mesa" }, zonaTabuleiro,
-      criar("div", { class: "lado" }, criar("div", { class: "painel" }, abertura.ideia), criar("div", { class: "comentario-fixo" }, reserva, mensagem), botoes, lista,
+      criar("div", { class: "lado" }, criar("div", { class: "painel" }, t(abertura.ideia)), criar("div", { class: "comentario-fixo" }, reserva, mensagem), botoes, lista,
         criar("a", { class: "fraco", href: pasta === undefined ? "#study" : `#study/${pasta.id}` },
-          pasta === undefined ? "Voltar às aberturas" : `Voltar à pasta ${pasta.nome}`))));
+          pasta === undefined ? t`Voltar às aberturas` : t`Voltar à pasta ${t(pasta.nome)}`))));
   const tabuleiro = new Tabuleiro(zonaTabuleiro, responder);
 
   function dizer(tipo, titulo, texto) {
@@ -138,9 +139,9 @@ function mostrarAbertura(raiz, abertura) {
     feitas = novo;
     desenhar(feitas < jogadas.length ? jogadas[feitas].lan : null);
     if (feitas === 0) {
-      dizer(null, `Jogas de ${abertura.cor}.`, COMO_AVANCAR);
+      dizer(null, t`Jogas de ${t(abertura.cor)}.`, COMO_AVANCAR);
     } else {
-      dizer(null, textoDaJogada(feitas - 1, jogadas[feitas - 1].san), abertura.jogadas[feitas - 1][1]);
+      dizer(null, textoDaJogada(feitas - 1, jogadas[feitas - 1].san), t(abertura.jogadas[feitas - 1][1]));
     }
     botaoAnterior.disabled = feitas === 0;
     botaoProxima.disabled = feitas === jogadas.length;
@@ -158,10 +159,10 @@ function mostrarAbertura(raiz, abertura) {
     deMemoria = true;
     feitas = 0;
     erros = 0;
-    dizer(null, `Jogas de ${abertura.cor}.`, "Faz as tuas jogadas no tabuleiro. As do adversário saem sozinhas.");
+    dizer(null, t`Jogas de ${t(abertura.cor)}.`, t`Faz as tuas jogadas no tabuleiro. As do adversário saem sozinhas.`);
     botoes.replaceChildren(
-      criar("button", { onclick: darPista }, "Pista"),
-      criar("button", { onclick: aprender }, "Voltar a ver"));
+      criar("button", { onclick: darPista }, t`Pista`),
+      criar("button", { onclick: aprender }, t`Voltar a ver`));
     desenhar();
     deixarOAdversarioJogar();
   }
@@ -196,11 +197,11 @@ function mostrarAbertura(raiz, abertura) {
     if (jogada.lan !== certa.lan) {
       erros += 1;
       desenhar();
-      dizer(TIPOS.erro, `${sanComFiguras(jogada.san)} não é a desta abertura.`, "Tenta outra vez ou pede uma pista.");
+      dizer(TIPOS.erro, t`${sanComFiguras(jogada.san)} não é a desta abertura.`, t`Tenta outra vez ou pede uma pista.`);
       return;
     }
     tocarJogada(certa.san);
-    dizer(TIPOS.melhor, textoDaJogada(feitas, certa.san), abertura.jogadas[feitas][1]);
+    dizer(TIPOS.melhor, textoDaJogada(feitas, certa.san), t(abertura.jogadas[feitas][1]));
     feitas += 1;
     desenhar();
     deixarOAdversarioJogar();
@@ -208,11 +209,11 @@ function mostrarAbertura(raiz, abertura) {
 
   function acabar() {
     const semFalhas = erros === 0;
-    dizer(semFalhas ? TIPOS.melhor : TIPOS.boa, semFalhas ? "Sabes esta de cor!" : "Chegaste ao fim.",
-      semFalhas ? "Sem erros nem pistas." : `Erros e pistas: ${erros}. Repete até saíres sem nenhum.`);
+    dizer(semFalhas ? TIPOS.melhor : TIPOS.boa, semFalhas ? t`Sabes esta de cor!` : t`Chegaste ao fim.`,
+      semFalhas ? t`Sem erros nem pistas.` : t`Erros e pistas: ${erros}. Repete até saíres sem nenhum.`);
     botoes.replaceChildren(
-      criar("button", { class: "principal", onclick: comecarDeMemoria }, "Repetir"),
-      criar("button", { onclick: aprender }, "Voltar a ver"));
+      criar("button", { class: "principal", onclick: comecarDeMemoria }, t`Repetir`),
+      criar("button", { onclick: aprender }, t`Voltar a ver`));
   }
 
   function aoCarregarTecla(evento) {

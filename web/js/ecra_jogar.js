@@ -10,6 +10,7 @@ import { Tabuleiro } from "./tabuleiro.js";
 import { jogarUci, vantagemDeMaterial } from "./tatica.js";
 import { AnalisadorDeJogo, explicarComLinhas, mostrarFala } from "./veredicto.js";
 import { Chess } from "../lib/chess.js";
+import { t } from "./idioma.js";
 
 const CHAVE_JOGO = "desforra-jogar-sozinho";
 const PERDA_QUE_MERECE_SETA = 5;
@@ -39,21 +40,21 @@ export function textoDoEstado(jogadasFeitas) {
   for (const jogada of jogadasFeitas) {
     jogo.move(jogada.san);
   }
-  const joga = jogo.turn() === "w" ? "brancas" : "pretas";
-  const ganha = jogo.turn() === "w" ? "pretas" : "brancas";
+  const joga = jogo.turn() === "w" ? t`brancas` : t`pretas`;
+  const ganha = jogo.turn() === "w" ? t`pretas` : t`brancas`;
   if (jogo.isCheckmate()) {
-    return `Xeque-mate! Ganham as ${ganha}.`;
+    return t`Xeque-mate! Ganham as ${ganha}.`;
   }
   if (jogo.isStalemate()) {
-    return "Empate: não há jogadas possíveis.";
+    return t`Empate: não há jogadas possíveis.`;
   }
   if (jogo.isInsufficientMaterial()) {
-    return "Empate: não há peças que cheguem para dar mate.";
+    return t`Empate: não há peças que cheguem para dar mate.`;
   }
   if (jogo.isThreefoldRepetition()) {
-    return `Posição repetida três vezes. Jogam as ${joga}.`;
+    return t`Posição repetida três vezes. Jogam as ${joga}.`;
   }
-  return jogo.isCheck() ? `Xeque! Jogam as ${joga}.` : `Jogam as ${joga}.`;
+  return jogo.isCheck() ? t`Xeque! Jogam as ${joga}.` : t`Jogam as ${joga}.`;
 }
 
 export function ecraJogar(raiz) {
@@ -70,12 +71,12 @@ export function ecraJogar(raiz) {
   const estado = criar("div", { class: "estado-jogo", role: "status" });
   const listaJogadas = criar("div", { class: "jogadas" });
   const botoesDeCor = ["brancas", "pretas"].map((cor) => criar("button", { onclick: () => jogarCom(cor) },
-    criar("i", { class: `cor ${cor}` }), cor === "brancas" ? "Brancas" : "Pretas"));
-  const botaoAvaliar = acaoSecundaria("Analisar jogadas", ICONES.balanca, alternarAnalise);
+    criar("i", { class: `cor ${cor}` }), cor === "brancas" ? t`Brancas` : t`Pretas`));
+  const botaoAvaliar = acaoSecundaria(t`Analisar jogadas`, ICONES.balanca, alternarAnalise);
   const texto = criar("div", { class: "texto-fala" });
   const treinador = criar("div", { class: "treinador treinador-fixo a-explicar" }, criar("img", { src: "treinador.svg", alt: "", width: 78, height: 84 }), criar("div", { class: "fala" }, texto));
   const precisoes = criar("div", { class: "precisao-do-jogo fraco" });
-  const botaoIrParaGuardada = acaoSecundaria("Ir para a posição", ICONES.regressar, irParaPosicaoGuardada);
+  const botaoIrParaGuardada = acaoSecundaria(t`Ir para a posição`, ICONES.regressar, irParaPosicaoGuardada);
 
   raiz.append(criar("div", { class: "mesa" },
     criar("div", {},
@@ -84,24 +85,24 @@ export function ecraJogar(raiz) {
       nomeDeBaixo),
     criar("div", { class: "lado" },
       criar("section", { class: "painel revisao" },
-        criar("header", { class: "cabecalho-revisao cabecalho-jogar" }, criar("h1", {}, "Jogar sozinho"), criarBotaoSom()),
-        criar("div", { class: "escolha-cor", role: "group", "aria-label": "Jogar com" }, criar("span", {}, "Jogar com"), botoesDeCor),
+        criar("header", { class: "cabecalho-revisao cabecalho-jogar" }, criar("h1", {}, t`Jogar sozinho`), criarBotaoSom()),
+        criar("div", { class: "escolha-cor", role: "group", "aria-label": t`Jogar com` }, criar("span", {}, t`Jogar com`), botoesDeCor),
         treinador,
         estado,
         listaJogadas,
         precisoes,
         criar("div", { class: "comandos" },
-          botaoIcone("Início", ICONES.inicio, () => irPara(0)),
-          botaoIcone("Jogada anterior", ICONES.anterior, recuar),
-          botaoIcone("Próxima jogada", ICONES.seguinte, avancar),
-          botaoIcone("Fim", ICONES.fim, () => irPara(jogadas.length)),
-          botaoIcone("Novo jogo", ICONES.novo, comecarDeNovo)),
+          botaoIcone(t`Início`, ICONES.inicio, () => irPara(0)),
+          botaoIcone(t`Jogada anterior`, ICONES.anterior, recuar),
+          botaoIcone(t`Próxima jogada`, ICONES.seguinte, avancar),
+          botaoIcone(t`Fim`, ICONES.fim, () => irPara(jogadas.length)),
+          botaoIcone(t`Novo jogo`, ICONES.novo, comecarDeNovo)),
         criar("div", { class: "acoes-posicao" },
-          acaoSecundaria("Guardar posição", ICONES.guardar, guardarPosicao),
+          acaoSecundaria(t`Guardar posição`, ICONES.guardar, guardarPosicao),
           botaoIrParaGuardada),
         criar("div", { class: "acoes-secundarias" },
           botaoAvaliar,
-          acaoSecundaria("Abrir no Lichess", ICONES.abrir, abrirNoLichess))))));
+          acaoSecundaria(t`Abrir no Lichess`, ICONES.abrir, abrirNoLichess))))));
   const tabuleiro = new Tabuleiro(zonaTabuleiro, jogar);
 
   function fenAtual() {
@@ -139,7 +140,7 @@ export function ecraJogar(raiz) {
   function guardarPosicao() {
     guardada = { ucis: jogadas.map((jogada) => jogada.lan), indice };
     mostrarPosicao();
-    avisar("Posição guardada.");
+    avisar(t`Posição guardada.`);
   }
 
   function irParaPosicaoGuardada() {
@@ -201,7 +202,7 @@ export function ecraJogar(raiz) {
         mostrarNota();
       }
     } catch (erro) {
-      avisar(`Não consegui analisar as jogadas: ${erro.message}`, true);
+      avisar(t`Não consegui analisar as jogadas: ${erro.message}`, true);
     }
   }
 
@@ -218,22 +219,22 @@ export function ecraJogar(raiz) {
     }
     const temPrecisao = analise !== null && jogadas.length > 0 && notaDa(jogadas.length - 1) !== null;
     const daCor = (cor) => (analise.precisao[cor] === null ? "–" : `${numero(analise.precisao[cor])} %`);
-    precisoes.textContent = temPrecisao ? `Precisão: brancas ${daCor("brancas")} · pretas ${daCor("pretas")}` : "Precisão: –";
+    precisoes.textContent = temPrecisao ? t`Precisão: brancas ${daCor("brancas")} · pretas ${daCor("pretas")}` : t`Precisão: –`;
     if (indice === 0) {
-      mostrarFala(texto, { titulo: "Faz uma jogada", linhas: ["Digo-te logo se foi boa, porquê e qual era a melhor."] });
+      mostrarFala(texto, { titulo: t`Faz uma jogada`, linhas: [t`Digo-te logo se foi boa, porquê e qual era a melhor.`] });
       return;
     }
     const jogada = jogadas[indice - 1];
     const nota = notaDa(indice - 1);
     if (nota === null) {
-      mostrarFala(texto, { titulo: sanComFiguras(jogada.san, jogada.color), linhas: ["A avaliar…"] });
+      mostrarFala(texto, { titulo: sanComFiguras(jogada.san, jogada.color), linhas: [t`A avaliar…`] });
       return;
     }
     const tipo = TIPOS[nota.tipo];
     const antes = analisador.linhasDe(jogada.before);
     const depois = analisador.linhasDe(jogada.after);
     const anterior = jogadas[indice - 2]?.captured ?? null;
-    const daTeoria = `Jogada conhecida da teoria${analise.abertura.nome === "" ? "" : ` (${analise.abertura.nome})`}.`;
+    const daTeoria = t`Jogada conhecida da teoria${analise.abertura.nome === "" ? "" : ` (${analise.abertura.nome})`}.`;
     // Na teoria não há problema a apontar: basta dizer o que a jogada faz.
     const explicacao = explicarComLinhas({ fenAntes: jogada.before, uci: jogada.lan, cor: jogada.color, anterior }, antes, depois);
     const linhas = nota.tipo === "livro" ? [daTeoria, explicacao[0]] : explicacao;
@@ -249,7 +250,7 @@ export function ecraJogar(raiz) {
       const comidas = jogadas.slice(0, indice).filter((jogada) => jogada.color === letra && jogada.captured);
       const vantagem = letra === "w" ? vantagemDasBrancas : -vantagemDasBrancas;
       elemento.replaceChildren(
-        criar("i", { class: `cor ${cor}` }), criar("b", {}, cor === "brancas" ? "Brancas" : "Pretas"),
+        criar("i", { class: `cor ${cor}` }), criar("b", {}, cor === "brancas" ? t`Brancas` : t`Pretas`),
         criarPecasComidas(comidas.map((jogada) => jogada.captured), letra, vantagem));
     }
   }
@@ -272,8 +273,8 @@ export function ecraJogar(raiz) {
     }
     if (jogadas.length === 0) {
       listaJogadas.append(criar("div", { class: "vazio" }, orientacao === "brancas"
-        ? "Mexe uma peça para começar. Jogas tu os dois lados."
-        : "Mexe primeiro uma peça branca, a do adversário, e responde com as pretas."));
+        ? t`Mexe uma peça para começar. Jogas tu os dois lados.`
+        : t`Mexe primeiro uma peça branca, a do adversário, e responde com as pretas.`));
     }
     const atual = listaJogadas.querySelector(".atual");
     if (atual !== null) {

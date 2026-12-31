@@ -71,7 +71,12 @@ respostas_geradas_em = {}
 
 
 class ErroParaMostrar(Exception):
-    """Erro com uma mensagem que a página mostra tal e qual."""
+    """Erro que a página mostra e traduz. Os valores entram na mensagem nos lugares {0}, {1}…"""
+
+    def __init__(self, mensagem, *valores):
+        super().__init__(mensagem.format(*valores))
+        self.mensagem = mensagem
+        self.valores = valores
 
 
 def ler_url_com_data(url, tipo_aceite="application/json"):
@@ -227,7 +232,7 @@ def procurar_de_outro(nome, antes_de=""):
     except urllib.error.HTTPError as erro:
         if erro.code == 404:
             raise ErroParaMostrar(f'O chess.com não conhece o utilizador "{nome}".')
-        raise ErroParaMostrar(f"O site respondeu com o erro {erro.code}. Tenta daqui a bocado.")
+        raise ErroParaMostrar("O site respondeu com o erro {0}. Tenta daqui a bocado.", erro.code)
     except (urllib.error.URLError, TimeoutError):
         raise ErroParaMostrar("Não consegui chegar ao site. Vê a ligação à internet.")
     encontradas.sort(key=lambda partida: partida["data"], reverse=True)
@@ -248,7 +253,7 @@ def importar_do_adversario(adversario):
     except urllib.error.HTTPError as erro:
         if erro.code == 404:
             raise ErroParaMostrar(f'O chess.com não tem partidas de "{adversario}" neste mês. Confirma o nome.')
-        raise ErroParaMostrar(f"O site respondeu com o erro {erro.code}. Tenta daqui a bocado.")
+        raise ErroParaMostrar("O site respondeu com o erro {0}. Tenta daqui a bocado.", erro.code)
     except (urllib.error.URLError, TimeoutError):
         raise ErroParaMostrar("Não consegui chegar ao site. Vê a ligação à internet.")
     for jogo in jogos:
@@ -286,10 +291,10 @@ def confirmar_utilizador(nome, url, site):
         ler_url(url + urllib.parse.quote(nome.lower(), safe=""))
     except urllib.error.HTTPError as erro:
         if erro.code == 404:
-            raise ErroParaMostrar(f'O {site} não conhece o utilizador "{nome}". Confirma como se escreve.')
-        raise ErroParaMostrar(f"O {site} respondeu com o erro {erro.code}. Tenta daqui a bocado.")
+            raise ErroParaMostrar('O {0} não conhece o utilizador "{1}". Confirma como se escreve.', site, nome)
+        raise ErroParaMostrar("O {0} respondeu com o erro {1}. Tenta daqui a bocado.", site, erro.code)
     except (urllib.error.URLError, TimeoutError):
-        raise ErroParaMostrar(f"Não consegui chegar ao {site}. Vê a ligação à internet.")
+        raise ErroParaMostrar("Não consegui chegar ao {0}. Vê a ligação à internet.", site)
 
 
 def guardar_definicoes(novas):
@@ -318,7 +323,7 @@ def importar(numero_meses, sozinha=False):
         if utilizador_lichess != "":
             encontradas += importar_do_lichess(utilizador_lichess, numero_meses * 50)
     except urllib.error.HTTPError as erro:
-        raise ErroParaMostrar(f"O site respondeu com o erro {erro.code}. Tenta daqui a bocado.")
+        raise ErroParaMostrar("O site respondeu com o erro {0}. Tenta daqui a bocado.", erro.code)
     except (urllib.error.URLError, TimeoutError):
         raise ErroParaMostrar("Não consegui chegar ao site. Vê a ligação à internet.")
 
@@ -342,7 +347,7 @@ def correr_git(*argumentos, pasta=None, pode_falhar=False):
     except subprocess.TimeoutExpired:
         raise ErroParaMostrar("O git demorou demasiado. Vê a ligação à internet.")
     if resultado.returncode != 0 and not pode_falhar:
-        raise ErroParaMostrar("O git falhou: " + resultado.stderr.strip()[-300:])
+        raise ErroParaMostrar("O git falhou: {0}", resultado.stderr.strip()[-300:])
     return resultado
 
 
@@ -403,7 +408,7 @@ def resolver_conflitos():
     for ficheiro in lista:
         if not ficheiro.startswith("dados/"):
             git_dos_dados("merge", "--abort")
-            raise ErroParaMostrar(f"O ficheiro {ficheiro} mudou nos dois computadores. Resolve-o à mão com o git.")
+            raise ErroParaMostrar("O ficheiro {0} mudou nos dois computadores. Resolve-o à mão com o git.", ficheiro)
     for ficheiro in lista:
         deste_pc = ler_versao_em_conflito(2, ficheiro)
         do_github = ler_versao_em_conflito(3, ficheiro)
@@ -439,7 +444,7 @@ def sincronizar():
             if juncao.returncode != 0:
                 ha_conflitos = git_dos_dados("diff", "--name-only", "--diff-filter=U").stdout.strip() != ""
                 if not ha_conflitos:
-                    raise ErroParaMostrar("O git não conseguiu juntar: " + juncao.stderr.strip()[-300:])
+                    raise ErroParaMostrar("O git não conseguiu juntar: {0}", juncao.stderr.strip()[-300:])
                 resolver_conflitos()
         git_dos_dados("push", "origin", f"HEAD:{ramo}")
     return {}
@@ -487,13 +492,13 @@ class Pedido(BaseHTTPRequestHandler):
         try:
             funcao()
         except ErroParaMostrar as erro:
-            self.responder_json({"erro": str(erro)}, 400)
+            self.responder_json({"erro": erro.mensagem, "valores": erro.valores}, 400)
         except KeyError:
             self.responder_json({"erro": "Essa partida não existe."}, 404)
         except (ConnectionError, BrokenPipeError):
             pass
         except Exception as erro:
-            self.responder_json({"erro": f"Erro no servidor: {erro}"}, 500)
+            self.responder_json({"erro": "Erro no servidor: {0}", "valores": [str(erro)]}, 500)
 
     def do_GET(self):
         self.tratar(self.responder_get)

@@ -11,10 +11,12 @@ import { tocarJogada } from "./som.js";
 import { Tabuleiro } from "./tabuleiro.js";
 import { EditorDePecas } from "./editor_de_pecas.js";
 import { explicarComLinhas, mostrarFala } from "./veredicto.js";
+import { t } from "./idioma.js";
 
 const PROFUNDIDADE = 16;
 const JOGADAS_DA_SEQUENCIA = 5;
-const NOME_DA_COR = { w: "Brancas", b: "Pretas" };
+const NOME_DA_COR = { w: t`Brancas`, b: t`Pretas` };
+const NOME_EM_FRASE = { w: t`brancas`, b: t`pretas` };
 const outra = (cor) => (cor === "w" ? "b" : "w");
 
 // Fica fora do ecrã para a posição ainda cá estar quando se muda de aba.
@@ -41,37 +43,37 @@ export function ecraPosicao(raiz) {
   const lista = criar("div", { class: "jogadas-abertura jogadas-livres" });
   const paleta = criar("div", { class: "paleta" });
   const problema = criar("div", { class: "fraco", role: "status" });
-  const botaoCorrigir = acaoSecundaria("Corrigir peças", ICONES.novo, comecarCorrecao);
-  const botaoAcabar = criar("button", { class: "principal", onclick: acabarCorrecao }, "Analisar esta posição");
+  const botaoCorrigir = acaoSecundaria(t`Corrigir peças`, ICONES.novo, comecarCorrecao);
+  const botaoAcabar = criar("button", { class: "principal", onclick: acabarCorrecao }, t`Analisar esta posição`);
 
   const painelAnalise = criar("div", { class: "parte-posicao" },
     criar("div", { class: "treinador treinador-fixo a-explicar" }, criar("img", { src: "treinador.svg", alt: "", width: 78, height: 84 }), criar("div", { class: "fala" }, texto)),
     melhores,
     lista,
     criar("div", { class: "comandos comandos-posicao" },
-      botaoIcone("Início", ICONES.inicio, () => irPara(0)),
-      botaoIcone("Jogada anterior", ICONES.anterior, () => irPara(posicao.indice - 1)),
-      botaoIcone("Próxima jogada", ICONES.seguinte, () => irPara(posicao.indice + 1)),
-      botaoIcone("Fim", ICONES.fim, () => irPara(posicao.jogadas.length))),
-    criar("div", { class: "acoes-secundarias" }, botaoCorrigir, acaoSecundaria("Virar", ICONES.virar, virar)));
+      botaoIcone(t`Início`, ICONES.inicio, () => irPara(0)),
+      botaoIcone(t`Jogada anterior`, ICONES.anterior, () => irPara(posicao.indice - 1)),
+      botaoIcone(t`Próxima jogada`, ICONES.seguinte, () => irPara(posicao.indice + 1)),
+      botaoIcone(t`Fim`, ICONES.fim, () => irPara(posicao.jogadas.length))),
+    criar("div", { class: "acoes-secundarias" }, botaoCorrigir, acaoSecundaria(t`Virar`, ICONES.virar, virar)));
   const painelCorrecao = criar("div", { class: "parte-posicao" },
-    criar("p", { class: "fraco" }, "Escolhe uma peça e carrega nas casas para a pôr. Para mudar uma de sítio, arrasta-a; para a tirar, arrasta-a para fora."),
+    criar("p", { class: "fraco" }, t`Escolhe uma peça e carrega nas casas para a pôr. Para mudar uma de sítio, arrasta-a; para a tirar, arrasta-a para fora.`),
     paleta,
     problema,
     botaoAcabar,
     criar("div", { class: "acoes-secundarias" },
-      acaoSecundaria("Virar", ICONES.virar, virar),
-      acaoSecundaria("Trocar os lados", ICONES.regressar, trocarLados)));
-  const recorte = criar("img", { src: posicao.recorte, alt: "Tabuleiro da imagem" });
-  const imagem = criar("details", { class: "imagem-lida", open: true }, criar("summary", {}, "A imagem, para comparares (Ctrl+V abre outra)"), recorte);
+      acaoSecundaria(t`Virar`, ICONES.virar, virar),
+      acaoSecundaria(t`Trocar os lados`, ICONES.regressar, trocarLados)));
+  const recorte = criar("img", { src: posicao.recorte, alt: t`Tabuleiro da imagem` });
+  const imagem = criar("details", { class: "imagem-lida", open: true }, criar("summary", {}, t`A imagem, para comparares (Ctrl+V abre outra)`), recorte);
 
   raiz.append(criar("div", { class: "mesa" },
     criar("div", {}, criar("div", { class: "zona-tabuleiro" }, barra.elemento, zonaTabuleiro)),
     criar("div", { class: "lado" },
       criar("section", { class: "painel revisao" },
         criar("header", { class: "cabecalho-revisao" },
-          botaoIcone("Voltar", ICONES.voltar, () => { location.hash = "#outros"; }),
-          criar("h1", {}, "Posição da imagem"), criarBotaoSom()),
+          botaoIcone(t`Voltar`, ICONES.voltar, () => { location.hash = "#outros"; }),
+          criar("h1", {}, t`Posição da imagem`), criarBotaoSom()),
         painelAnalise, painelCorrecao, imagem))));
 
   async function abrirOutraImagem(ficheiro) {
@@ -113,7 +115,7 @@ export function ecraPosicao(raiz) {
 
   function mostrarProblema() {
     const encontrado = problemaDasPecas(posicao.pecas);
-    problema.textContent = encontrado ?? "Está pronta a analisar.";
+    problema.textContent = encontrado ?? t`Está pronta a analisar.`;
     botaoAcabar.disabled = encontrado !== null;
   }
 
@@ -171,7 +173,7 @@ export function ecraPosicao(raiz) {
     lista.replaceChildren(...posicao.jogadas.map(({ san, cor, tipo }, i) => criar("button", { class: i + 1 === posicao.indice ? "atual" : "", onclick: () => irPara(i + 1) },
       `${i + 1}. ${sanComFiguras(san, cor)}`, tipo === undefined ? null : medalha(TIPOS[tipo], true))));
     if (posicao.jogadas.length === 0) {
-      lista.append(criar("span", { class: "fraco" }, "Mexe a peça que quiseres, branca ou preta."));
+      lista.append(criar("span", { class: "fraco" }, t`Mexe a peça que quiseres, branca ou preta.`));
     }
     lista.querySelector(".atual")?.scrollIntoView({ block: "nearest" });
   }
@@ -179,12 +181,12 @@ export function ecraPosicao(raiz) {
   function mostrarPosicao() {
     const jogada = posicao.jogadas[posicao.indice - 1] ?? null;
     mostrador.mostrar({ fen: fenAtual(), orientacao: posicao.orientacao, ultima: jogada?.uci ?? null, livre: true });
-    melhores.replaceChildren(...["w", "b"].map((cor) => linhaDaMelhor(cor, "A pensar…")));
+    melhores.replaceChildren(...["w", "b"].map((cor) => linhaDaMelhor(cor, t`A pensar…`)));
     mostrarLista();
     if (jogada === null) {
-      falar("Mexe a peça que quiseres", ["Não há turnos. Cada jogada leva a sua nota, e em baixo está a melhor para cada cor."]);
+      falar(t`Mexe a peça que quiseres`, [t`Não há turnos. Cada jogada leva a sua nota, e em baixo está a melhor para cada cor.`]);
     } else {
-      falar(sanComFiguras(jogada.san, jogada.cor), ["A avaliar…"]);
+      falar(sanComFiguras(jogada.san, jogada.cor), [t`A avaliar…`]);
     }
     avaliarTudo(jogada);
   }
@@ -217,7 +219,7 @@ export function ecraPosicao(raiz) {
     for (const cor of jogada?.cor === "w" ? ["b", "w"] : ["w", "b"]) {
       const fen = comVezDe(fenAtual(), cor);
       if (fen === null) {
-        trocarLinha(cor, `À espera: as ${NOME_DA_COR[outra(cor)].toLowerCase()} estão em xeque.`);
+        trocarLinha(cor, t`À espera: as ${NOME_EM_FRASE[outra(cor)]} estão em xeque.`);
         continue;
       }
       const linhas = await avaliar(fen);
@@ -228,7 +230,7 @@ export function ecraPosicao(raiz) {
         barra.mostrar(linhas[0], posicao.orientacao);
       }
       if (linhas[0].acabou) {
-        trocarLinha(cor, linhas[0].mate === null ? "Sem jogadas: rei afogado." : "Xeque-mate.");
+        trocarLinha(cor, linhas[0].mate === null ? t`Sem jogadas: rei afogado.` : t`Xeque-mate.`);
         continue;
       }
       if (jogada === null && cor === "b" && comVezDe(fenAtual(), "w") === null) {
@@ -243,7 +245,7 @@ export function ecraPosicao(raiz) {
   function linhaDaMelhor(cor, conteudo, avaliacao = null) {
     return criar("div", { "data-cor": cor },
       criar("i", { class: `cor ${cor === "w" ? "brancas" : "pretas"}`, title: NOME_DA_COR[cor] }),
-      criar("span", { title: `Melhor para as ${NOME_DA_COR[cor].toLowerCase()}` }, conteudo),
+      criar("span", { title: t`Melhor para as ${NOME_EM_FRASE[cor]}` }, conteudo),
       avaliacao === null ? null : criar("b", {}, textoVantagem(avaliacao)));
   }
 
@@ -277,7 +279,7 @@ export function ecraPosicao(raiz) {
   const deixarDeOuvir = ouvirImagens(abrirOutraImagem);
   mudarMostrador();
   if (posicao.aCorrigir) {
-    avisar("Há uma peça que não li bem. Corrige-a para analisar.");
+    avisar(t`Há uma peça que não li bem. Corrige-a para analisar.`);
   }
 
   return () => {

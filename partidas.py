@@ -8,7 +8,7 @@ import threading
 import time
 from pathlib import Path
 
-DEFINICOES_INICIAIS = {"utilizador_chesscom": "", "utilizador_lichess": "", "alteradas_em": 0}
+DEFINICOES_INICIAIS = {"utilizador_chesscom": "", "utilizador_lichess": "", "idioma": "", "alteradas_em": 0}
 # As partidas do chess.com acabadas até aqui foram guardadas com o número do endereço.
 # As seguintes usam o uuid, o único identificador que vem na lista e no PGN do mês.
 FIM_DOS_NUMEROS_CHESSCOM = 1798137046
@@ -342,7 +342,7 @@ class Arquivo:
     def guardar_definicoes(self, novas):
         with self.trinco:
             definicoes = self.ler_definicoes()
-            for campo in ("utilizador_chesscom", "utilizador_lichess"):
+            for campo in ("utilizador_chesscom", "utilizador_lichess", "idioma"):
                 if campo in novas:
                     definicoes[campo] = str(novas[campo]).strip()
             definicoes["alteradas_em"] = agora_ms()

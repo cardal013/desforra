@@ -1,10 +1,11 @@
 // Tabuleiro para montar uma posição: escolhe-se uma peça e carrega-se nas casas.
 import { Chessground } from "../lib/chessground.js";
 import { criar } from "./dom.js";
+import { t } from "./idioma.js";
 
 const TIPOS = { K: "king", Q: "queen", R: "rook", B: "bishop", N: "knight", P: "pawn" };
 const LETRAS = Object.fromEntries(Object.entries(TIPOS).map(([letra, tipo]) => [tipo, letra]));
-const NOMES = { K: "Rei", Q: "Dama", R: "Torre", B: "Bispo", N: "Cavalo", P: "Peão" };
+const NOMES = { K: t`Rei`, Q: t`Dama`, R: t`Torre`, B: t`Bispo`, N: t`Cavalo`, P: t`Peão` };
 const MAO = "mao";
 const APAGAR = "apagar";
 
@@ -25,11 +26,11 @@ export class EditorDePecas {
     this.casas.addEventListener("click", (evento) => this.carregar(evento));
 
     const botao = (ferramenta, nome, conteudo) => criar("button", { "data-ferramenta": ferramenta, title: nome, "aria-label": nome, onclick: () => this.escolher(ferramenta) }, conteudo);
-    const daCor = (cor, nomeDaCor) => Object.keys(TIPOS).map((letra) => botao(cor + letra, `${NOMES[letra]} ${nomeDaCor}`, criar("img", { src: `pecas/${cor}${letra}.svg`, alt: "" })));
+    const daCor = (cor, nomeDaPeca) => Object.keys(TIPOS).map((letra) => botao(cor + letra, nomeDaPeca(NOMES[letra]), criar("img", { src: `pecas/${cor}${letra}.svg`, alt: "" })));
     this.paleta = paleta;
     paleta.replaceChildren(
-      ...daCor("w", "das brancas"), ...daCor("b", "das pretas"),
-      botao(MAO, "Mexer as peças que já lá estão", "Mexer"), botao(APAGAR, "Tirar as peças onde carregares", "Apagar"));
+      ...daCor("w", (peca) => t`${peca} das brancas`), ...daCor("b", (peca) => t`${peca} das pretas`),
+      botao(MAO, t`Mexer as peças que já lá estão`, t`Mexer`), botao(APAGAR, t`Tirar as peças onde carregares`, t`Apagar`));
     this.escolher(MAO);
   }
 

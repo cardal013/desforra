@@ -15,20 +15,21 @@ import { Tabuleiro } from "./tabuleiro.js";
 import { juntarJogada, procurarTentativa } from "./tentativas.js";
 import { jogarUci, vantagemDeMaterial } from "./tatica.js";
 import { Chess } from "../lib/chess.js";
+import { t } from "./idioma.js";
 
 const PROFUNDIDADE_AO_VIVO = 20;
 const LINHAS_AO_VIVO = 3;
 const PROFUNDIDADE_DO_VEREDICTO = 12;
 const MOMENTOS_IMPORTANTES = ["brilhante", "grande", "imprecisao", "erro", "falhada", "grave"];
 const FRASES = {
-  brilhante: "Um sacrifício que funciona.",
-  grande: "Era a única jogada boa.",
-  melhor: "Era a melhor jogada da posição.",
-  excelente: "Quase tão boa como a melhor.",
-  boa: "Serve, mas havia melhor.",
-  livro: "Jogada conhecida da teoria.",
-  forcada: "Era a única jogada possível.",
-  imprecisao: "Perdeu um pouco de vantagem.",
+  brilhante: t`Um sacrifício que funciona.`,
+  grande: t`Era a única jogada boa.`,
+  melhor: t`Era a melhor jogada da posição.`,
+  excelente: t`Quase tão boa como a melhor.`,
+  boa: t`Serve, mas havia melhor.`,
+  livro: t`Jogada conhecida da teoria.`,
+  forcada: t`Era a única jogada possível.`,
+  imprecisao: t`Perdeu um pouco de vantagem.`,
 };
 const LARGURA_GRAFICO = 400;
 const ALTURA_GRAFICO = 90;
@@ -88,7 +89,7 @@ export function criarBarraVantagem() {
 export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
   if (encontrarPartida(identificador) === null) {
     const eDeOutro = identificador.startsWith("outro-");
-    raiz.append(criar("div", { class: "vazio" }, eDeOutro ? "As partidas de outras pessoas não ficam guardadas. Procura outra vez em Review Other Games." : "Essa partida não existe neste computador."));
+    raiz.append(criar("div", { class: "vazio" }, eDeOutro ? t`As partidas de outras pessoas não ficam guardadas. Procura outra vez em Review Other Games.` : t`Essa partida não existe neste computador.`));
     return () => {};
   }
 
@@ -119,26 +120,26 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
   const cabecalho = criar("header", { class: "cabecalho-revisao" });
   const botaoSom = criarBotaoSom();
   const texto = criar("div", { class: "texto-fala" });
-  const botaoVoltar = criar("button", { onclick: () => irPara(indiceCorrigido ?? indice), hidden: true }, "Voltar à partida");
-  const botaoMate = criar("button", { onclick: verMate, hidden: true, title: "Ver no tabuleiro as jogadas até ao xeque-mate" });
+  const botaoVoltar = criar("button", { onclick: () => irPara(indiceCorrigido ?? indice), hidden: true }, t`Voltar à partida`);
+  const botaoMate = criar("button", { onclick: verMate, hidden: true, title: t`Ver no tabuleiro as jogadas até ao xeque-mate` });
   const fala = criar("div", { class: "fala" }, texto, criar("div", { class: "acoes-fala" }, botaoMate, botaoVoltar));
   const treinador = criar("div", { class: "treinador treinador-fixo" }, criar("img", { src: "treinador.svg", alt: "", width: 78, height: 84 }), fala);
   const linhasMotor = criar("div", { class: "linhas-motor" });
-  const detalhesMotor = criar("details", { class: "detalhes-motor", hidden: true }, criar("summary", {}, "Linhas do motor"), linhasMotor);
+  const detalhesMotor = criar("details", { class: "detalhes-motor", hidden: true }, criar("summary", {}, t`Linhas do motor`), linhasMotor);
   const listaJogadas = criar("div", { class: "jogadas" });
   const listaTentativas = criar("div", { class: "jogadas tentativas", hidden: true });
   const listas = criar("div", { class: "listas" }, listaJogadas, listaTentativas);
   const grafico = criar("div", { class: "grafico" });
   const resumo = criar("div", { class: "painel resumo" });
-  const botaoExplicar = acaoSecundaria("Explicar", ICONES.lampada, alternarExplicacao);
-  botaoExplicar.title = "Explicar por palavras o que cada jogada faz e porque é boa ou má";
-  const botaoProximo = acaoSecundaria("Próximo", ICONES.seta, irParaProximoMomento);
-  botaoProximo.title = "Próximo momento importante";
-  const botaoMelhor = acaoSecundaria("Melhor", ICONES.seta, verMelhorJogada);
-  botaoMelhor.title = "Ver a jogada que devia ter sido feita";
-  const botaoIrParaGuardada = acaoSecundaria("Ir para a posição", ICONES.regressar, irParaPosicaoGuardada);
+  const botaoExplicar = acaoSecundaria(t`Explicar`, ICONES.lampada, alternarExplicacao);
+  botaoExplicar.title = t`Explicar por palavras o que cada jogada faz e porque é boa ou má`;
+  const botaoProximo = acaoSecundaria(t`Próximo`, ICONES.seta, irParaProximoMomento);
+  botaoProximo.title = t`Próximo momento importante`;
+  const botaoMelhor = acaoSecundaria(t`Melhor`, ICONES.seta, verMelhorJogada);
+  botaoMelhor.title = t`Ver a jogada que devia ter sido feita`;
+  const botaoIrParaGuardada = acaoSecundaria(t`Ir para a posição`, ICONES.regressar, irParaPosicaoGuardada);
   botaoIrParaGuardada.disabled = !posicoesGuardadas.has(identificador);
-  const botaoReproduzir = botaoIcone("Reproduzir", ICONES.reproduzir, alternarReproducao);
+  const botaoReproduzir = botaoIcone(t`Reproduzir`, ICONES.reproduzir, alternarReproducao);
 
   raiz.append(criar("div", { class: "mesa" },
     criar("div", {},
@@ -157,18 +158,18 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
         listas,
         grafico,
         criar("div", { class: "comandos" },
-          botaoIcone("Início", ICONES.inicio, () => irPara(0)),
-          botaoIcone("Jogada anterior", ICONES.anterior, recuar),
+          botaoIcone(t`Início`, ICONES.inicio, () => irPara(0)),
+          botaoIcone(t`Jogada anterior`, ICONES.anterior, recuar),
           botaoReproduzir,
-          botaoIcone("Próxima jogada", ICONES.seguinte, avancar),
-          botaoIcone("Fim", ICONES.fim, () => irPara(jogadas.length))),
+          botaoIcone(t`Próxima jogada`, ICONES.seguinte, avancar),
+          botaoIcone(t`Fim`, ICONES.fim, () => irPara(jogadas.length))),
         criar("div", { class: "acoes-posicao" },
-          acaoSecundaria("Guardar posição", ICONES.guardar, guardarPosicao),
+          acaoSecundaria(t`Guardar posição`, ICONES.guardar, guardarPosicao),
           botaoIrParaGuardada),
         criar("div", { class: "acoes-secundarias" },
-          acaoSecundaria("Virar", ICONES.virar, virar),
-          acaoSecundaria("Partilhar", ICONES.partilhar, partilhar),
-          acaoSecundaria("Abrir no Lichess", ICONES.abrir, abrirNoLichess))),
+          acaoSecundaria(t`Virar`, ICONES.virar, virar),
+          acaoSecundaria(t`Partilhar`, ICONES.partilhar, partilhar),
+          acaoSecundaria(t`Abrir no Lichess`, ICONES.abrir, abrirNoLichess))),
       resumo)));
   const tabuleiro = new Tabuleiro(zonaTabuleiro, experimentar);
 
@@ -202,12 +203,12 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
   function pararReproducao() {
     clearInterval(reproducao);
     reproducao = null;
-    mostrarBotaoReproduzir("Reproduzir", ICONES.reproduzir);
+    mostrarBotaoReproduzir(t`Reproduzir`, ICONES.reproduzir);
   }
 
   function comecarReproducao() {
     clearInterval(reproducao);
-    mostrarBotaoReproduzir("Pausa", ICONES.pausa);
+    mostrarBotaoReproduzir(t`Pausa`, ICONES.pausa);
     reproducao = setInterval(reproduzirSeguinte, MS_ENTRE_JOGADAS);
   }
 
@@ -241,9 +242,9 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
     const temLigacao = partida.url !== "";
     try {
       await navigator.clipboard.writeText(temLigacao ? partida.url : partida.pgn);
-      avisar(temLigacao ? "Ligação da partida copiada." : "PGN da partida copiado.");
+      avisar(temLigacao ? t`Ligação da partida copiada.` : t`PGN da partida copiado.`);
     } catch {
-      avisar("O browser não deixou copiar.", true);
+      avisar(t`O browser não deixou copiar.`, true);
     }
   }
 
@@ -289,7 +290,7 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
     let motorDoMate = null;
     const ucis = await procurarMate(fen, linhasPorFen.get(fen)?.[0], (posicao) => {
       motorDoMate ??= new MotorDeMates();
-      botaoMate.textContent = "A procurar o mate…";
+      botaoMate.textContent = t`A procurar o mate…`;
       return motorDoMate.procurar(posicao);
     });
     motorDoMate?.fechar();
@@ -299,7 +300,7 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
     }
     if (ucis === null) {
       mostrarPosicao();
-      avisar("Este mate é demasiado longo: não consegui encontrar as jogadas todas.", true);
+      avisar(t`Este mate é demasiado longo: não consegui encontrar as jogadas todas.`, true);
       return;
     }
     const doMate = jogadasDoMate(fen, ucis);
@@ -357,7 +358,7 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
   function guardarPosicao() {
     posicoesGuardadas.set(identificador, { indice, variante: [...variante], indiceCorrigido });
     botaoIrParaGuardada.disabled = false;
-    avisar("Posição guardada.");
+    avisar(t`Posição guardada.`);
   }
 
   function irParaPosicaoGuardada() {
@@ -462,7 +463,7 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
     const temMate = Boolean(avaliacao?.mate) && !avaliacao.acabou;
     botaoMate.hidden = !temMate;
     if (temMate) {
-      botaoMate.textContent = `Ver mate em ${Math.abs(avaliacao.mate)} das ${avaliacao.mate > 0 ? "brancas" : "pretas"}`;
+      botaoMate.textContent = t`Ver mate em ${Math.abs(avaliacao.mate)} das ${t(avaliacao.mate > 0 ? "brancas" : "pretas")}`;
     }
   }
 
@@ -470,7 +471,7 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
     botaoVoltar.hidden = variante.length === 0;
     if (variante.length > 0) {
       ultimoVeredicto = "";
-      falar({ titulo: sanComFiguras(variante.at(-1).san), linhas: ["A avaliar…"] });
+      falar({ titulo: sanComFiguras(variante.at(-1).san), linhas: [t`A avaliar…`] });
       return;
     }
     if (partida.analise === null) {
@@ -478,7 +479,7 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
       return;
     }
     if (analisada === null) {
-      falar({ titulo: partida.analise.abertura.nome, linhas: ["Usa as setas do teclado, ou \"Próximo\" para saltar para os momentos importantes."] });
+      falar({ titulo: partida.analise.abertura.nome, linhas: [t`Usa as setas do teclado, ou "Próximo" para saltar para os momentos importantes.`] });
       return;
     }
 
@@ -491,7 +492,7 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
     if (aExplicar) {
       linhas.push(...explicarDaPartida(analisada));
     } else if (haviaMelhor(analisada) && MOMENTOS_IMPORTANTES.includes(analisada.tipo)) {
-      linhas.push(`A melhor era ${sanComFiguras(analisada.melhor_san)}.`);
+      linhas.push(t`A melhor era ${sanComFiguras(analisada.melhor_san)}.`);
     }
     falar({ titulo: `${sanComFiguras(analisada.san)} · ${tipo.nome}`, linhas, tipo, avaliacao: { ...analisada, acabou: analisada.san.endsWith("#") } });
   }
@@ -515,7 +516,7 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
     });
     const linhas = mostrarExplicacao(explicacao);
     if (resto.sequenciaMelhor[0] !== resto.uci) {
-      linhas.push(`Continuação da melhor: ${sequenciaEmSan(fenAntes, resto.sequenciaMelhor.slice(0, 5))}`);
+      linhas.push(t`Continuação da melhor: ${sequenciaEmSan(fenAntes, resto.sequenciaMelhor.slice(0, 5))}`);
     }
     return linhas;
   }
@@ -558,7 +559,7 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
     const tipo = TIPOS[chave];
     Object.assign(variante.at(-1), { tipo: chave, avaliacao: linhasDepois[0] });
     mostrarTentativas();
-    let linhas = chave === "melhor" ? [FRASES.melhor] : [`Melhor: ${sequenciaEmSan(fenAntes, linhasAntes[0].pv.slice(0, 5))}`];
+    let linhas = chave === "melhor" ? [FRASES.melhor] : [t`Melhor: ${sequenciaEmSan(fenAntes, linhasAntes[0].pv.slice(0, 5))}`];
     if (aExplicar) {
       linhas = explicarExperiencia(linhasAntes, linhasDepois);
     }
@@ -579,13 +580,13 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
 
   function textoDoAdversario(motivo) {
     const textos = {
-      mate_permitido: "O adversário deixou-te dar mate.",
-      mate_falhado: "O adversário falhou um mate.",
-      peca_sem_defesa: "O adversário deixou uma peça ao ataque.",
-      tatica_sofrida: "O adversário não viu uma tática tua.",
-      ganho_falhado: "O adversário não viu que ganhava material.",
-      peao_perdido: "O adversário perdeu um peão.",
-      posicional: "O adversário piorou a posição dele.",
+      mate_permitido: t`O adversário deixou-te dar mate.`,
+      mate_falhado: t`O adversário falhou um mate.`,
+      peca_sem_defesa: t`O adversário deixou uma peça ao ataque.`,
+      tatica_sofrida: t`O adversário não viu uma tática tua.`,
+      ganho_falhado: t`O adversário não viu que ganhava material.`,
+      peao_perdido: t`O adversário perdeu um peão.`,
+      posicional: t`O adversário piorou a posição dele.`,
     };
     return textos[motivo];
   }
@@ -593,7 +594,7 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
   function mostrarAvanco() {
     const estaNaVez = loja.emAnalise === identificador;
     const barraDeAvanco = criar("progress", { max: 1, value: estaNaVez ? loja.avanco : 0 });
-    const titulo = estaNaVez ? `A analisar… ${Math.round(loja.avanco * 100)} %` : "À espera da vez…";
+    const titulo = estaNaVez ? t`A analisar… ${Math.round(loja.avanco * 100)} %` : t`À espera da vez…`;
     falar({ titulo, linhas: [barraDeAvanco] });
   }
 
@@ -622,7 +623,7 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
     if (acabada !== null) {
       motor.parar();
       barra.mostrar(acabada[0], orientacao);
-      linhasMotor.replaceChildren(criar("div", {}, acabada[0].mate === null ? "Empate" : "Xeque-mate"));
+      linhasMotor.replaceChildren(criar("div", {}, acabada[0].mate === null ? t`Empate` : t`Xeque-mate`));
       if (variante.length > 0) {
         mostrarVeredicto([{ ...acabada[0], profundidade: PROFUNDIDADE_AO_VIVO }]);
       }
@@ -662,22 +663,22 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
       const eNegativa = vitoriaBrancas(linha) < 50;
       return criar("div", {}, criar("b", { class: eNegativa ? "negativo" : "" }, textoVantagem(linha)), sequenciaEmSan(fen, linha.pv.slice(0, 8)));
     });
-    linhasMotor.replaceChildren(criar("div", { class: "fraco" }, `Stockfish 19 · profundidade ${linhas[0].profundidade}`), ...elementos);
+    linhasMotor.replaceChildren(criar("div", { class: "fraco" }, t`Stockfish 19 · profundidade ${linhas[0].profundidade}`), ...elementos);
   }
 
   function mostrarCabecalho() {
     const botao = (nome, desenho, aoCarregar) => criar("button", { "aria-label": nome, title: nome, onclick: aoCarregar }, icone(desenho));
-    const favorita = botao(partida.favorita ? "Tirar dos favoritos" : "Pôr nos favoritos", ICONES.coracao, () => trocarFavorita(identificador));
+    const favorita = botao(partida.favorita ? t`Tirar dos favoritos` : t`Pôr nos favoritos`, ICONES.coracao, () => trocarFavorita(identificador));
     favorita.classList.toggle("ligado", partida.favorita);
-    const guardar = botao(partida.pasta === "" ? "Guardar numa pasta" : `Na pasta ${partida.pasta}`, ICONES.pasta, () => abrirGuardar(identificador));
+    const guardar = botao(partida.pasta === "" ? t`Guardar numa pasta` : t`Na pasta ${partida.pasta}`, ICONES.pasta, () => abrirGuardar(identificador));
     guardar.classList.toggle("ligado", partida.pasta !== "");
     cabecalho.replaceChildren(
-      botao("Voltar às partidas", ICONES.voltar, () => { location.hash = partida.de_outro ? "#outros" : "#partidas"; }),
+      botao(t`Voltar às partidas`, ICONES.voltar, () => { location.hash = partida.de_outro ? "#outros" : "#partidas"; }),
       partida.de_outro ? "" : favorita,
-      criar("h1", {}, partida.nome || "Revisão da partida"),
+      criar("h1", {}, partida.nome || t`Revisão da partida`),
       botaoSom,
       partida.de_outro ? "" : guardar,
-      partida.url === "" ? "" : botao(`Ver no ${partida.origem}`, ICONES.abrir, () => window.open(partida.url, "_blank", "noopener")));
+      partida.url === "" ? "" : botao(t`Ver no ${partida.origem}`, ICONES.abrir, () => window.open(partida.url, "_blank", "noopener")));
   }
 
   function botaoDaJogada(i) {
@@ -731,13 +732,13 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
 
   function tituloDaTentativa({ indice: inicio, mateEm }) {
     if (mateEm !== undefined) {
-      return `Mate em ${mateEm}`;
+      return t`Mate em ${mateEm}`;
     }
     if (inicio === jogadas.length) {
-      return "Depois do fim";
+      return t`Depois do fim`;
     }
     const { san, color } = jogadas[inicio];
-    return `Em vez de ${new Chess(fens[inicio]).moveNumber()}${color === "w" ? "." : "…"} ${sanComFiguras(san, color)}`;
+    return t`Em vez de ${new Chess(fens[inicio]).moveNumber()}${color === "w" ? "." : "…"} ${sanComFiguras(san, color)}`;
   }
 
   function botaoDaTentativa(tentativa, i) {
@@ -762,8 +763,8 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
     return criar("section", { class: tentativa === tentativaAtual ? "tentativa ativa" : "tentativa" },
       criar("header", {},
         criar("span", {}, tituloDaTentativa(tentativa)),
-        avaliacao === undefined ? null : criar("b", { title: "Avaliação no fim da tentativa" }, textoVantagem(avaliacao)),
-        criar("button", { "aria-label": "Apagar esta tentativa", title: "Apagar esta tentativa", onclick: () => apagarTentativas([tentativa]) }, "×")),
+        avaliacao === undefined ? null : criar("b", { title: t`Avaliação no fim da tentativa` }, textoVantagem(avaliacao)),
+        criar("button", { "aria-label": t`Apagar esta tentativa`, title: t`Apagar esta tentativa`, onclick: () => apagarTentativas([tentativa]) }, "×")),
       linhas);
   }
 
@@ -777,8 +778,8 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
     }
     const altura = listaTentativas.scrollTop;
     listaTentativas.replaceChildren(
-      criar("div", { class: "titulo-tentativas" }, criar("b", {}, "As tuas tentativas"),
-        criar("button", { onclick: () => apagarTentativas([...tentativas]) }, "Limpar")),
+      criar("div", { class: "titulo-tentativas" }, criar("b", {}, t`As tuas tentativas`),
+        criar("button", { onclick: () => apagarTentativas([...tentativas]) }, t`Limpar`)),
       ...[...tentativas].reverse().map(blocoDaTentativa));
     listaTentativas.scrollTop = altura;
     // Só a lista se desloca: o scrollIntoView puxava também a página.
@@ -821,8 +822,8 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
       const [x, y] = pontos[i + 1].split(",");
       return `<ellipse cx="${x}" cy="${y}" rx="3.5" ry="3.5" fill="${TIPOS[jogada.tipo].cor}" stroke="#262421"/>`;
     });
-    // Só entram aqui números e cores fixas, por isso é seguro usar innerHTML.
-    grafico.innerHTML = `<svg viewBox="0 0 ${LARGURA_GRAFICO} ${ALTURA_GRAFICO}" preserveAspectRatio="none" role="img" aria-label="Vantagem ao longo da partida">`
+    // Só entram aqui números, cores e textos da app, por isso é seguro usar innerHTML.
+    grafico.innerHTML = `<svg viewBox="0 0 ${LARGURA_GRAFICO} ${ALTURA_GRAFICO}" preserveAspectRatio="none" role="img" aria-label="${t`Vantagem ao longo da partida`}">`
       + `<rect width="100%" height="100%" fill="#403d39"/><polygon points="0,${ALTURA_GRAFICO} ${pontos.join(" ")} ${LARGURA_GRAFICO},${ALTURA_GRAFICO}" fill="#f1f1f0"/>`
       + `<line x1="0" x2="${LARGURA_GRAFICO}" y1="45" y2="45" stroke="#8b8987"/><line class="cursor" y1="0" y2="${ALTURA_GRAFICO}" stroke="#81b64c" stroke-width="2"/>${marcas.join("")}</svg>`;
     const desenho = grafico.firstElementChild;
@@ -851,15 +852,15 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
       const nivel = nivelNaPartida(partida, cor);
       return criar("div", {},
         criar("span", { class: "fraco" }, nome), criar("strong", {}, valor === null ? "–" : numero(valor)),
-        nivel === null ? null : criar("span", { class: "nivel", title: `Jogou como alguém de cerca de ${nivel} (estimativa)` }, `nível ${nivel}`));
+        nivel === null ? null : criar("span", { class: "nivel", title: t`Jogou como alguém de cerca de ${nivel} (estimativa)` }, t`nível ${nivel}`));
     };
     const falhas = partida.de_outro ? 0 : listarProblemas([partida]).length;
     resumo.replaceChildren(
       criar("p", {}, `${analise.abertura.eco} ${analise.abertura.nome}`),
-      criar("div", { class: "precisoes" }, caixa("Precisão das brancas", analise.precisao.brancas, "brancas"), caixa("Precisão das pretas", analise.precisao.pretas, "pretas")),
-      falhas === 0 ? "" : criar("button", { class: "principal", onclick: () => { location.hash = `#correct/${partida.id}`; } }, `Corrigir os erros desta partida (${falhas})`),
+      criar("div", { class: "precisoes" }, caixa(t`Precisão das brancas`, analise.precisao.brancas, "brancas"), caixa(t`Precisão das pretas`, analise.precisao.pretas, "pretas")),
+      falhas === 0 ? "" : criar("button", { class: "principal", onclick: () => { location.hash = `#correct/${partida.id}`; } }, t`Corrigir os erros desta partida (${falhas})`),
       criar("table", { class: "contagem" },
-        criar("tr", {}, criar("td"), criar("td", {}, criar("i", { class: "cor", estilo: { display: "inline-block" }, title: "Brancas" })), criar("td"), criar("td", {}, criar("i", { class: "cor pretas", estilo: { display: "inline-block" }, title: "Pretas" }))),
+        criar("tr", {}, criar("td"), criar("td", {}, criar("i", { class: "cor", estilo: { display: "inline-block" }, title: t`Brancas` })), criar("td"), criar("td", {}, criar("i", { class: "cor pretas", estilo: { display: "inline-block" }, title: t`Pretas` }))),
         linhas));
   }
 
@@ -890,7 +891,7 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
   };
   const aoFalhar = (evento) => {
     if (evento.detail === identificador) {
-      falar({ titulo: "A análise falhou", linhas: [criar("button", { onclick: () => analisarJa(identificador) }, "Tentar outra vez")] });
+      falar({ titulo: t`A análise falhou`, linhas: [criar("button", { onclick: () => analisarJa(identificador) }, t`Tentar outra vez`)] });
     }
   };
   const aoCarregarTecla = (evento) => {

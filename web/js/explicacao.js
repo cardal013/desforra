@@ -3,8 +3,13 @@ import { Chess } from "../lib/chess.js";
 import { VALOR_PECA, ganhoDaTroca, jogarUci } from "./tatica.js";
 import { outraCor, posicaoComVezDoAdversario } from "./analise.js";
 import { criar, sanComFiguras } from "./dom.js";
+import { t } from "./idioma.js";
 
-const NOME_PECA = { p: "o peão", n: "o cavalo", b: "o bispo", r: "a torre", q: "a dama", k: "o rei" };
+const NOME_PECA = { p: t`o peão`, n: t`o cavalo`, b: t`o bispo`, r: t`a torre`, q: t`a dama`, k: t`o rei` };
+const NOME_SEM_ARTIGO = { p: t`peão`, n: t`cavalo`, b: t`bispo`, r: t`torre`, q: t`dama`, k: t`rei` };
+const A_PECA = { p: t`ao peão`, n: t`ao cavalo`, b: t`ao bispo`, r: t`à torre`, q: t`à dama`, k: t`ao rei` };
+const PECA_PROMOVIDA = { n: t`um cavalo`, b: t`um bispo`, r: t`uma torre`, q: t`uma dama` };
+const PECAS_FEMININAS = ["r", "q"];
 const CASAS_DO_CENTRO = ["d4", "e4", "d5", "e5"];
 const DIRECOES = {
   b: [[1, 1], [1, -1], [-1, 1], [-1, -1]],
@@ -15,35 +20,31 @@ const MAXIMO_DE_EFEITOS = 2;
 const MATERIAL_DE_UMA_PECA = 2;
 const PERDA_SEM_IMPORTANCIA = 2;
 const PERDA_QUE_E_PROBLEMA = 5;
-const NOME_DA_TROCA = { p: "os peões", n: "os cavalos", b: "os bispos", r: "as torres", q: "as damas" };
+const NOME_DA_TROCA = { p: t`os peões`, n: t`os cavalos`, b: t`os bispos`, r: t`as torres`, q: t`as damas` };
 
 const FALAS_MINHAS = {
-  leva: "Levas", responde: "Ele responde", perde: "perdes", recuperava: "recuperavas", ganhava: "ganhavas",
-  paraQuemResponde: "ele", deQuemJogou: "tuas",
+  leva: t`Levas`, responde: t`Ele responde`, perde: t`perdes`, recuperava: t`recuperavas`, ganhava: t`ganhavas`,
+  paraQuemResponde: t`ele`, deQuemJogou: t`tuas`,
 };
 const FALAS_DO_ADVERSARIO = {
-  leva: "Ele leva", responde: "Respondes", perde: "ele perde", recuperava: "ele recuperava", ganhava: "ele ganhava",
-  paraQuemResponde: "ti", deQuemJogou: "dele",
+  leva: t`Ele leva`, responde: t`Respondes`, perde: t`ele perde`, recuperava: t`ele recuperava`, ganhava: t`ele ganhava`,
+  paraQuemResponde: t`ti`, deQuemJogou: t`dele`,
 };
 const FALAS_DE_OUTROS = {
-  leva: "Leva", responde: "A resposta é", perde: "perde", recuperava: "recuperava", ganhava: "ganhava",
-  paraQuemResponde: "o adversário", deQuemJogou: "de quem jogou",
+  leva: t`Leva`, responde: t`A resposta é`, perde: t`perde`, recuperava: t`recuperava`, ganhava: t`ganhava`,
+  paraQuemResponde: t`o adversário`, deQuemJogou: t`de quem jogou`,
 };
 
 function pecaEm(tipo, casa) {
-  return `${NOME_PECA[tipo]} de ${casa}`;
-}
-
-function comA(texto) {
-  return texto.startsWith("o ") ? `ao ${texto.slice(2)}` : `à ${texto.slice(2)}`;
+  return t`${NOME_PECA[tipo]} de ${casa}`;
 }
 
 function juntar(partes) {
-  return partes.length < 2 ? partes.join("") : `${partes.slice(0, -1).join(", ")} e ${partes.at(-1)}`;
+  return partes.length < 2 ? partes.join("") : t`${partes.slice(0, -1).join(", ")} e ${partes.at(-1)}`;
 }
 
 function pontos(valor) {
-  return valor === 1 ? "1 ponto" : `${valor} pontos`;
+  return valor === 1 ? t`1 ponto` : t`${valor} pontos`;
 }
 
 function pecasDe(jogo, cor) {
@@ -136,17 +137,19 @@ function efeitoDiscreto(jogada) {
   const defendida = pecasDe(jogo, jogada.color)
     .find((peca) => peca.type !== "k" && chegaA(peca) && jogo.attackers(peca.square, adversario).length > 0);
   if (defendida !== undefined) {
-    return [`defende ${pecaEm(defendida.type, defendida.square)}`];
+    return [t`defende ${pecaEm(defendida.type, defendida.square)}`];
   }
   const pressionada = pecasDe(jogo, adversario).find((peca) => peca.type !== "k" && chegaA(peca));
   if (pressionada !== undefined) {
-    return [`faz pressão sobre ${pecaEm(pressionada.type, pressionada.square)}`];
+    return [t`faz pressão sobre ${pecaEm(pressionada.type, pressionada.square)}`];
   }
   if (jogada.piece === "p") {
     const linha = Number(jogada.to[1]) + (jogada.color === "w" ? 1 : -1);
     const casas = [-1, 1].map((lado) => String.fromCharCode(jogada.to.charCodeAt(0) + lado))
       .filter((coluna) => coluna >= "a" && coluna <= "h").map((coluna) => coluna + linha);
-    return [`tira ${casas.length > 1 ? "as casas" : "a casa"} ${juntar(casas)} às peças do adversário`];
+    return [casas.length > 1
+      ? t`tira as casas ${juntar(casas)} às peças do adversário`
+      : t`tira a casa ${casas[0]} às peças do adversário`];
   }
   return [];
 }
@@ -154,61 +157,61 @@ function efeitoDiscreto(jogada) {
 // O que a jogada faz, do mais importante para o menos. Cada parte continua a frase "Esta jogada…".
 export function efeitosDaJogada(jogada) {
   if (jogada.san.endsWith("#")) {
-    return ["dá xeque-mate"];
+    return [t`dá xeque-mate`];
   }
   const partes = [];
   if (jogada.captured) {
     const casaComida = jogada.flags.includes("e") ? jogada.to[0] + jogada.from[1] : jogada.to;
     const eTroca = jogada.captured === jogada.piece && ganhoDaTroca(jogada.after, jogada.to) > 0;
-    partes.push(eTroca ? `troca ${NOME_DA_TROCA[jogada.piece]}` : `come ${pecaEm(jogada.captured, casaComida)}`);
+    partes.push(eTroca ? t`troca ${NOME_DA_TROCA[jogada.piece]}` : t`come ${pecaEm(jogada.captured, casaComida)}`);
   }
   if (jogada.promotion) {
-    partes.push(`faz ${NOME_PECA[jogada.promotion].replace(/^o /, "um ").replace(/^a /, "uma ")}`);
+    partes.push(t`faz ${PECA_PROMOVIDA[jogada.promotion]}`);
   }
   if (jogada.san.endsWith("+")) {
-    partes.push("dá xeque");
+    partes.push(t`dá xeque`);
   }
 
   const jogo = new Chess(jogada.after);
   if (ameacaMate(jogada)) {
-    partes.push("ameaça dar mate");
+    partes.push(t`ameaça dar mate`);
   }
   const descoberto = jogada.san.startsWith("O-O") ? null : ataqueADescoberto(jogada);
   if (descoberto !== null) {
     const { atacante, alvo } = descoberto;
-    partes.push(`abre caminho ${comA(pecaEm(atacante.type, atacante.square))}, que passa a atacar ${pecaEm(alvo.type, alvo.square)}`);
+    partes.push(t`abre caminho ${t`${A_PECA[atacante.type]} de ${atacante.square}`}, que passa a atacar ${pecaEm(alvo.type, alvo.square)}`);
   }
   const podeSerComida = ganhoDaTroca(jogada.after, jogada.to) > 0;
   if (!podeSerComida) {
     const cravada = pecaCravada(jogada);
     const alvos = alvosDaPeca(jogada);
     if (cravada !== null) {
-      partes.push(`crava ${pecaEm(cravada.frente.type, cravada.frente.square)} ${comA(NOME_PECA[cravada.atras.type])}`);
+      partes.push(t`crava ${pecaEm(cravada.frente.type, cravada.frente.square)} ${A_PECA[cravada.atras.type]}`);
     } else if (alvos.length > 0) {
       const nomes = alvos.sort((a, b) => VALOR_PECA[b.type] - VALOR_PECA[a.type]).slice(0, 2).map((alvo) => pecaEm(alvo.type, alvo.square));
-      partes.push(`ataca ${nomes.length > 1 ? "ao mesmo tempo " : ""}${juntar(nomes)}`);
+      partes.push(nomes.length > 1 ? t`ataca ao mesmo tempo ${juntar(nomes)}` : t`ataca ${nomes[0]}`);
     }
   }
 
   const emPerigoAntes = pecasEmPerigo(jogada.before, jogada.color);
   const emPerigoDepois = pecasEmPerigo(jogada.after, jogada.color);
   if (emPerigoAntes.includes(jogada.from) && !emPerigoDepois.includes(jogada.to) && !jogada.captured) {
-    partes.push(`tira ${NOME_PECA[jogada.piece]} do ataque`);
+    partes.push(t`tira ${NOME_PECA[jogada.piece]} do ataque`);
   }
   const salva = emPerigoAntes.find((casa) => casa !== jogada.from && !emPerigoDepois.includes(casa));
   const continuaNaMesmaCasa = salva !== undefined && jogo.get(salva)?.color === jogada.color;
   if (continuaNaMesmaCasa && !jogada.captured) {
-    partes.push(`protege ${pecaEm(jogo.get(salva).type, salva)}`);
+    partes.push(t`protege ${pecaEm(jogo.get(salva).type, salva)}`);
   }
 
   if (jogada.san.startsWith("O-O")) {
-    partes.push("põe o rei em segurança e traz a torre para o jogo");
+    partes.push(t`põe o rei em segurança e traz a torre para o jogo`);
   } else if (eDesenvolvimento(jogada)) {
-    partes.push(`desenvolve ${NOME_PECA[jogada.piece]}`);
+    partes.push(t`desenvolve ${NOME_PECA[jogada.piece]}`);
   } else if (jogada.piece === "p" && !jogada.captured && CASAS_DO_CENTRO.includes(jogada.to)) {
-    partes.push("ocupa o centro");
+    partes.push(t`ocupa o centro`);
   } else if (jogada.piece === "q" && CASAS_DO_CENTRO.includes(jogada.to)) {
-    partes.push("deixa a dama no centro");
+    partes.push(t`deixa a dama no centro`);
   }
   if (partes.length === 0) {
     partes.push(...efeitoDiscreto(jogada));
@@ -237,26 +240,26 @@ function lerSequencia(fen, ucis) {
 
 function fraseComEfeitos(jogada, efeitos) {
   const san = sanComFiguras(jogada.san);
-  return efeitos.length === 0 ? san : `${san}, que ${juntar(efeitos)}`;
+  return efeitos.length === 0 ? san : t`${san}, que ${juntar(efeitos)}`;
 }
 
 // Diz que peça mexer, de onde e para onde: "cavalo de c6 para d4 (♞xd4)".
 function fraseDaMelhor(jogada) {
   const san = sanComFiguras(jogada.san);
-  let movimento = `${NOME_PECA[jogada.piece].slice(2)} de ${jogada.from} para ${jogada.to} (${san})`;
+  let movimento = t`${NOME_SEM_ARTIGO[jogada.piece]} de ${jogada.from} para ${jogada.to} (${san})`;
   if (jogada.san.startsWith("O-O")) {
-    movimento = `roque, com o rei de ${jogada.from} para ${jogada.to} (${san})`;
+    movimento = t`roque, com o rei de ${jogada.from} para ${jogada.to} (${san})`;
   }
   const efeitos = efeitosDaJogada(jogada);
-  return efeitos.length === 0 ? movimento : `${movimento}. Assim ${juntar(efeitos)}`;
+  return efeitos.length === 0 ? movimento : t`${movimento}. Assim ${juntar(efeitos)}`;
 }
 
 function problemaDaJogada({ jogada, resposta, mateDepois, falas }) {
   if (mateDepois < 0) {
     const quantas = Math.abs(mateDepois);
-    const prazo = quantas === 1 ? "já na jogada seguinte" : `em ${quantas} jogadas`;
-    const comeco = resposta === null ? "" : `, a começar por ${sanComFiguras(resposta.san)}`;
-    return `${falas.leva} mate ${prazo}${comeco}.`;
+    const prazo = quantas === 1 ? t`já na jogada seguinte` : t`em ${quantas} jogadas`;
+    const comeco = resposta === null ? "" : t`, a começar por ${sanComFiguras(resposta.san)}`;
+    return t`${falas.leva} mate ${prazo}${comeco}.`;
   }
   if (resposta === null) {
     return null;
@@ -268,11 +271,12 @@ function problemaDaJogada({ jogada, resposta, mateDepois, falas }) {
   }
   const jaEstavaEmPerigo = pecasEmPerigo(jogada.before, jogada.color).includes(resposta.to);
   const nome = NOME_PECA[resposta.captured];
-  const letra = nome.startsWith("a ") ? "a" : "o";
-  const causa = jaEstavaEmPerigo
-    ? `já estava atacad${letra} e ficou por salvar`
-    : "ficou desprotegid" + letra + " com esta jogada";
-  return `${inicio} ${nome[0].toUpperCase()}${nome.slice(1)} ${causa}.`;
+  const peca = nome[0].toUpperCase() + nome.slice(1);
+  let causa = jaEstavaEmPerigo ? t`${peca} já estava atacado e ficou por salvar.` : t`${peca} ficou desprotegido com esta jogada.`;
+  if (PECAS_FEMININAS.includes(resposta.captured)) {
+    causa = jaEstavaEmPerigo ? t`${peca} já estava atacada e ficou por salvar.` : t`${peca} ficou desprotegida com esta jogada.`;
+  }
+  return `${inicio} ${causa}`;
 }
 
 function fraseDoMaterial({ saldo, saldoMelhor, jaPerdido, falas }) {
@@ -282,10 +286,10 @@ function fraseDoMaterial({ saldo, saldoMelhor, jaPerdido, falas }) {
   }
   const perdidoAgora = -(saldo - Math.min(0, saldoMelhor));
   if (saldo < 0 && perdidoAgora > 0) {
-    return `Contas: ${falas.perde} ${pontos(perdidoAgora)} de material em poucas jogadas.`;
+    return t`Contas: ${falas.perde} ${pontos(perdidoAgora)} de material em poucas jogadas.`;
   }
   const verbo = jaPerdido > 0 ? falas.recuperava : falas.ganhava;
-  return `Contas: com a melhor ${verbo} mais ${pontos(diferenca)} de material em poucas jogadas.`;
+  return t`Contas: com a melhor ${verbo} mais ${pontos(diferenca)} de material em poucas jogadas.`;
 }
 
 export function mostrarExplicacao(linhas) {
@@ -310,25 +314,25 @@ export function explicarJogada({
   const efeitos = efeitosDaJogada(jogada);
   const linhas = [];
   if (efeitos.length > 0) {
-    linhas.push({ titulo: "O que faz", texto: `${juntar(efeitos)}.` });
+    linhas.push({ titulo: t`O que faz`, texto: `${juntar(efeitos)}.` });
   }
   const eAMelhor = sequenciaMelhor[0] === uci;
   const perda = Math.max(0, vitoriaAntes - vitoriaDepois);
   const resposta = respostas[0] ?? null;
   if (eAMelhor || perda < PERDA_SEM_IMPORTANCIA) {
     if (resposta !== null) {
-      linhas.push({ titulo: "A seguir", texto: `o melhor para ${falas.paraQuemResponde} é ${fraseComEfeitos(resposta, efeitosDaJogada(resposta))}.` });
+      linhas.push({ titulo: t`A seguir`, texto: t`o melhor para ${falas.paraQuemResponde} é ${fraseComEfeitos(resposta, efeitosDaJogada(resposta))}.` });
     }
     return linhas;
   }
 
   const problema = problemaDaJogada({ jogada, resposta, mateDepois, falas });
   if (problema !== null) {
-    linhas.push({ titulo: perda >= PERDA_QUE_E_PROBLEMA ? "Problema" : "A seguir", texto: problema });
+    linhas.push({ titulo: perda >= PERDA_QUE_E_PROBLEMA ? t`Problema` : t`A seguir`, texto: problema });
   }
   const [melhor] = lerSequencia(fenAntes, sequenciaMelhor);
-  const daMate = mateAntes > 0 ? ` Dava mate em ${mateAntes}.` : "";
-  linhas.push({ titulo: "Melhor", texto: `${fraseDaMelhor(melhor)}.${daMate}` });
+  const daMate = mateAntes > 0 ? t` Dava mate em ${mateAntes}.` : "";
+  linhas.push({ titulo: t`Melhor`, texto: `${fraseDaMelhor(melhor)}.${daMate}` });
 
   if (perda >= PERDA_QUE_E_PROBLEMA && mateAntes === 0 && mateDepois === 0) {
     const contas = fraseDoMaterial({
@@ -337,11 +341,11 @@ export function explicarJogada({
       jaPerdido: anterior === null ? 0 : VALOR_PECA[anterior], falas,
     });
     if (contas !== null) {
-      linhas.push({ titulo: "", texto: contas });
+      linhas.push({ titulo: "", texto: contas, eConta: true });
     }
   }
   linhas.push({
-    titulo: "", texto: `Hipóteses de vitória ${falas.deQuemJogou}: ${Math.round(vitoriaAntes)}% → ${Math.round(vitoriaDepois)}%.`,
+    titulo: "", texto: t`Hipóteses de vitória ${falas.deQuemJogou}: ${Math.round(vitoriaAntes)}% → ${Math.round(vitoriaDepois)}%.`,
   });
   return linhas;
 }

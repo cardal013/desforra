@@ -1,10 +1,11 @@
 // Regras de uma posição montada à mão, em que se mexem as duas cores sem haver turnos.
 import { Chess } from "../lib/chess.js";
 import { posicaoComVezDoAdversario } from "./analise.js";
+import { t } from "./idioma.js";
 
 const COLUNAS = "abcdefgh";
 const MAXIMO_DE_PECAS_POR_COR = 16;
-const NOME_DA_COR = { w: "brancas", b: "pretas" };
+const NOME_DA_COR = { w: t`brancas`, b: t`pretas` };
 
 // pecas: { e4: "wP" }
 export function fenDasPecas(pecas) {
@@ -48,17 +49,17 @@ export function problemaDasPecas(pecas) {
     const daCor = Object.values(pecas).filter((peca) => peca[0] === cor);
     const reis = daCor.filter((peca) => peca[1] === "K").length;
     if (reis !== 1) {
-      return reis === 0 ? `Falta o rei das ${NOME_DA_COR[cor]}.` : `As ${NOME_DA_COR[cor]} têm ${reis} reis.`;
+      return reis === 0 ? t`Falta o rei das ${NOME_DA_COR[cor]}.` : t`As ${NOME_DA_COR[cor]} têm ${reis} reis.`;
     }
     if (daCor.length > MAXIMO_DE_PECAS_POR_COR) {
-      return `As ${NOME_DA_COR[cor]} têm mais de 16 peças.`;
+      return t`As ${NOME_DA_COR[cor]} têm mais de 16 peças.`;
     }
   }
   if (Object.entries(pecas).some(([casa, peca]) => peca[1] === "P" && "18".includes(casa[1]))) {
-    return "Há um peão na primeira ou na última linha.";
+    return t`Há um peão na primeira ou na última linha.`;
   }
   const fen = fenDasPecas(pecas);
-  return reiEmXeque(fen, "w") && reiEmXeque(fen, "b") ? "Os dois reis estão em xeque ao mesmo tempo." : null;
+  return reiEmXeque(fen, "w") && reiEmXeque(fen, "b") ? t`Os dois reis estão em xeque ao mesmo tempo.` : null;
 }
 
 // A mesma posição com essa cor a jogar, ou null se não puder: com o outro rei em xeque, é ele que responde.

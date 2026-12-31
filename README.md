@@ -1,12 +1,12 @@
 # Desforra
 
-Desforra fetches your chess games from chess.com (or Lichess), analyses them with Stockfish and shows you where you can improve. It is free, runs only on your computer and never asks for a password. The app itself is in Portuguese.
+Desforra fetches your chess games from chess.com (or Lichess), analyses them with Stockfish and shows you where you can improve. It is free, runs only on your computer and never asks for a password. The app is available in **English, Portuguese, Spanish and French**.
 
 - Every move graded, explained in words and compared with the best alternative
 - **Correct yourself:** puzzles taken from your own mistakes
-- **Resumo do dia** (daily summary), mistake patterns and openings to study
+- **Daily summary**, mistake patterns and openings to study
 - **Review Other Games:** any player's games, or a position read from an image
-- **Jogar sozinho** (play both sides), with every move graded
+- **Play solo:** play both sides, with every move graded
 
 ## Windows
 **You do not need to run as administrator.** Press the Windows key, type `PowerShell`, open it and paste the commands one at a time.
@@ -121,10 +121,10 @@ rm -rf ~/desforra
 Open **Desforra** from the applications menu. With Chrome, Chromium, Edge or Brave it gets its own window; otherwise it opens in your default browser.
 
 ## First run
-The app asks for your chess.com username and fetches the games from this month and the previous one. They are analysed automatically, newest first, while the window is open. To change the username, go to **Definições** (settings).
+The app asks for your chess.com username and fetches the games from this month and the previous one. They are analysed automatically, newest first, while the window is open. The language follows your browser. To change it or your username, go to **Settings**.
 
 ## Updates
-When there is a new version, the app tells you when you open it. Press **Atualizar agora** (update now) and it does the rest. Your games are kept.
+When there is a new version, the app tells you when you open it. Press **Update now** and it does the rest. Your games are kept.
 
 You can also update by hand with the command in the tables above, with the Desforra window closed.
 
@@ -151,7 +151,7 @@ Games and analysis are stored in `dados/`, on your computer, and are never uploa
 
 To use other pieces, put the images in `dados/pecas/`, named `wK.png`, `bQ.png` and so on (`w` white, `b` black; K, Q, R, B, N, P).
 
-To keep your games in a **private** git repository of your own, create a `local.json` file in this folder with `{"dados": "path/to/repository/dados"}`. A **Sincronizar** (sync) button then appears, which merges the work done on several computers.
+To keep your games in a **private** git repository of your own, create a `local.json` file in this folder with `{"dados": "path/to/repository/dados"}`. A **Sync** button then appears, which merges the work done on several computers.
 
 ## Where things are
 - `Desforra.exe`: opens the app on Windows. Its source is in `ferramentas/lancador/`; run `criar_exe.ps1` there to rebuild it
@@ -163,10 +163,14 @@ To keep your games in a **private** git repository of your own, create a `local.
 - `web/js/explicacao.js`: turns the engine lines into words
 - `web/js/ler_tabuleiro.js`: finds the board and the pieces in an image
 - `web/js/aberturas_estudo.js`: the openings in Study
+- `web/idiomas/`: the translations, one file per language
 - `web/js/atualizacao.js`: new version notice
 - `web/js/feedback.js` and `servicos/feedback.js`: the Feedback tab and the Cloudflare Worker that receives it
 
 If you change the rules in `analise.js`, increase `VERSAO_ANALISE` so that the games are analysed again.
+
+## Adding a language
+The texts in the code are in Portuguese, and each language is a file in `web/idiomas/` that maps them to their translation. Copy `en.json`, translate the values (keep `{0}`, `{1}` and so on) and add the language to `web/js/idioma.js`. The tests tell you if any text is missing.
 
 ## Tests
 ```sh

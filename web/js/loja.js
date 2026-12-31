@@ -5,6 +5,7 @@ import {
   avaliacaoDePosicaoAcabada, posicoesDaPartida,
 } from "./analise.js";
 import { avisar } from "./dom.js";
+import { t } from "./idioma.js";
 
 const MAXIMO_DE_MOTORES = 4;
 const PARTE_DA_PRIMEIRA_PASSAGEM = 0.7;
@@ -38,11 +39,11 @@ export async function pedir(metodo, caminho, corpo = null) {
   try {
     resposta = await fetch(caminho, opcoes);
   } catch {
-    throw new Error("O servidor está desligado. Abre a Desforra outra vez pelo atalho.");
+    throw new Error(t`O servidor está desligado. Abre a Desforra outra vez pelo atalho.`);
   }
   const dados = await resposta.json();
   if (!resposta.ok) {
-    throw new Error(dados.erro);
+    throw new Error(t(dados.erro, ...(dados.valores ?? [])));
   }
   return dados;
 }
@@ -160,7 +161,7 @@ function ligarMotores() {
 function fazerConta(conta, dados) {
   return new Promise((resolver, recusar) => {
     contas.onmessage = ({ data }) => (data.erro === undefined ? resolver(data.resultado) : recusar(new Error(data.erro)));
-    contas.onerror = () => recusar(new Error("as contas da análise falharam."));
+    contas.onerror = () => recusar(new Error(t`as contas da análise falharam.`));
     contas.postMessage({ conta, dados });
   });
 }
@@ -183,7 +184,7 @@ async function esvaziarFila() {
         continue;
       }
       falhadas.add(identificador);
-      avisar(`Não consegui analisar uma partida: ${erro.message}`, true);
+      avisar(t`Não consegui analisar uma partida: ${erro.message}`, true);
       anunciar("falhou", identificador);
     }
   }
@@ -201,7 +202,7 @@ function mostrarAvanco(avanco) {
 
 function pararSeInterrompida() {
   if (interrompida) {
-    throw new Error("análise interrompida");
+    throw new Error(t`análise interrompida`);
   }
 }
 
@@ -224,7 +225,7 @@ async function analisarPartida(partida) {
   }
   const { fens } = posicoesDaPartida(partida.pgn);
   if (fens.length < 2) {
-    throw new Error("a partida não tem jogadas.");
+    throw new Error(t`a partida não tem jogadas.`);
   }
   const acabada = avaliacaoDePosicaoAcabada(fens.at(-1));
   const fensParaMotor = acabada === null ? fens : fens.slice(0, -1);

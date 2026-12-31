@@ -1,4 +1,6 @@
 // O feedback vai para um Worker (servicos/feedback.js), que o publica no GitHub sem a pessoa precisar de conta.
+import { t } from "./idioma.js";
+
 const ENDERECO_DO_ENVIO = "https://desforra-feedback.afonso-cardal.workers.dev/";
 const ENDERECO_DA_LISTA = "https://api.github.com/repos/cardal013/desforra/issues?state=all&per_page=30";
 
@@ -9,11 +11,11 @@ export async function enviarFeedback(feedback) {
   try {
     resposta = await fetch(ENDERECO_DO_ENVIO, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(feedback) });
   } catch {
-    throw new Error("Não consegui enviar. Vê a ligação à internet.");
+    throw new Error(t`Não consegui enviar. Vê a ligação à internet.`);
   }
   const dados = await resposta.json();
   if (!resposta.ok) {
-    throw new Error(dados.erro);
+    throw new Error(t(dados.erro));
   }
 }
 
@@ -26,7 +28,7 @@ export function lerPedido({ title, body, user, created_at: criadoEm, state, html
 export async function lerFeedback() {
   const resposta = await fetch(ENDERECO_DA_LISTA, { cache: "no-store" });
   if (!resposta.ok) {
-    throw new Error("Não consegui ler o feedback que já existe. Tenta daqui a bocado.");
+    throw new Error(t`Não consegui ler o feedback que já existe. Tenta daqui a bocado.`);
   }
   const pedidos = await resposta.json();
   return pedidos.filter((pedido) => pedido.pull_request === undefined).map(lerPedido);

@@ -14,6 +14,7 @@ import { tocarJogada } from "./som.js";
 import { Tabuleiro } from "./tabuleiro.js";
 import { jogarUci } from "./tatica.js";
 import { Chess } from "../lib/chess.js";
+import { t } from "./idioma.js";
 
 const MS_ANTES_DA_RESPOSTA = 450;
 // Tempo que uma jogada que não chega fica no tabuleiro antes de voltar atrás.
@@ -23,29 +24,29 @@ const DIFERENCA_SEM_IMPORTANCIA = 3;
 const MS_ENTRE_JOGADAS = 1000;
 const MAXIMO_DE_JOGADAS_NUM_MATE = 6;
 const PARTIDAS_RECENTES = 5;
-const NOME_PECA = { p: "um peão", n: "um cavalo", b: "um bispo", r: "uma torre", q: "a dama", k: "o rei" };
+const NOME_PECA = { p: t`um peão`, n: t`um cavalo`, b: t`um bispo`, r: t`uma torre`, q: t`a dama`, k: t`o rei` };
 
 const PERGUNTAS = {
-  ganho_falhado: "Há material para ganhar. Encontra a jogada.",
-  peca_sem_defesa: "Na partida perdeu-se aqui uma peça. Joga melhor.",
-  tatica_sofrida: "O adversário tem uma tática preparada. Encontra uma jogada segura.",
-  mate_permitido: "Na partida deixou-se aqui dar mate. Evita-o.",
-  peao_perdido: "Na partida perdeu-se aqui um peão. Joga melhor.",
-  posicional: "Na partida piorou-se aqui a posição. Encontra uma jogada melhor.",
+  ganho_falhado: t`Há material para ganhar. Encontra a jogada.`,
+  peca_sem_defesa: t`Na partida perdeu-se aqui uma peça. Joga melhor.`,
+  tatica_sofrida: t`O adversário tem uma tática preparada. Encontra uma jogada segura.`,
+  mate_permitido: t`Na partida deixou-se aqui dar mate. Evita-o.`,
+  peao_perdido: t`Na partida perdeu-se aqui um peão. Joga melhor.`,
+  posicional: t`Na partida piorou-se aqui a posição. Encontra uma jogada melhor.`,
 };
 const LICOES = {
-  ganho_falhado: "antes de jogar, vê todas as capturas e todos os xeques que tens.",
-  peca_sem_defesa: "antes de largar a peça, vê se alguma das tuas fica ao ataque e sem defesa.",
-  tatica_sofrida: "depois de escolheres a jogada, pergunta que xeque ou captura te faz ele a seguir.",
-  mate_permitido: "antes de atacar, vê se o teu rei tem para onde fugir.",
-  mate_falhado: "com o rei dele exposto, vê todos os xeques antes de qualquer outra jogada.",
-  peao_perdido: "conta quem ataca e quem defende cada peão antes de mexer.",
-  posicional: "se não há nada para comer nem para salvar, melhora a tua peça pior.",
+  ganho_falhado: t`antes de jogar, vê todas as capturas e todos os xeques que tens.`,
+  peca_sem_defesa: t`antes de largar a peça, vê se alguma das tuas fica ao ataque e sem defesa.`,
+  tatica_sofrida: t`depois de escolheres a jogada, pergunta que xeque ou captura te faz ele a seguir.`,
+  mate_permitido: t`antes de atacar, vê se o teu rei tem para onde fugir.`,
+  mate_falhado: t`com o rei dele exposto, vê todos os xeques antes de qualquer outra jogada.`,
+  peao_perdido: t`conta quem ataca e quem defende cada peão antes de mexer.`,
+  posicional: t`se não há nada para comer nem para salvar, melhora a tua peça pior.`,
 };
 const RESULTADOS = {
-  primeira: { nome: "À primeira", tipo: TIPOS.melhor },
-  ajuda: { nome: "Com ajuda", tipo: TIPOS.imprecisao },
-  solucao: { nome: "Viste a solução", tipo: TIPOS.erro },
+  primeira: { nome: t`À primeira`, tipo: TIPOS.melhor },
+  ajuda: { nome: t`Com ajuda`, tipo: TIPOS.imprecisao },
+  solucao: { nome: t`Viste a solução`, tipo: TIPOS.erro },
 };
 
 export function contarPorFazer() {
@@ -83,9 +84,9 @@ export function ecraCorrect(raiz, identificador) {
     const partida = encontrarPartida(identificador);
     const problemas = partida === null ? [] : listarProblemas([partida]);
     if (problemas.length === 0) {
-      raiz.append(criar("h1", {}, "Correct yourself"), criar("div", { class: "vazio" }, "Esta partida não tem erros para corrigir."));
+      raiz.append(criar("h1", {}, t`Correct yourself`), criar("div", { class: "vazio" }, t`Esta partida não tem erros para corrigir.`));
     } else {
-      comecar(partida.nome || `${partida.brancas.nome} contra ${partida.pretas.nome}`, problemas);
+      comecar(partida.nome || t`${partida.brancas.nome} contra ${partida.pretas.nome}`, problemas);
     }
   } else {
     irParaInicio();
@@ -95,14 +96,14 @@ export function ecraCorrect(raiz, identificador) {
 
 function mostrarInicio(raiz, comecar) {
   const conteudo = criar("div", { class: "inicio-correct" });
-  raiz.append(criar("div", { class: "fila" }, criar("h1", {}, "Correct yourself"), criarBotaoSom()), conteudo);
+  raiz.append(criar("div", { class: "fila" }, criar("h1", {}, t`Correct yourself`), criarBotaoSom()), conteudo);
 
   function comecarSessao(nome, tema, quantos) {
     const escolher = (numero) => escolherSessao(listarProblemas(loja.partidas), Date.now(), { tema, quantos: numero });
     const continuar = () => {
       const seguintes = escolher(PUZZLES_POR_DIA);
       if (seguintes.length === 0) {
-        avisar("Não há mais puzzles destes por agora.");
+        avisar(t`Não há mais puzzles destes por agora.`);
         return;
       }
       comecar(nome, seguintes, continuar);
@@ -116,21 +117,21 @@ function mostrarInicio(raiz, comecar) {
     const disponiveis = escolherSessao(problemas, agora, { quantos: faltam || PUZZLES_POR_DIA }).length;
     const acabou = faltam === 0;
     const seguidos = diasSeguidos(problemas, agora);
-    let texto = "Posições das tuas partidas onde um erro saiu caro. São uns 5 minutos.";
+    let texto = t`Posições das tuas partidas onde um erro saiu caro. São uns 5 minutos.`;
     if (acabou) {
-      texto = "Já está por hoje. Os que falhaste voltam amanhã.";
+      texto = t`Já está por hoje. Os que falhaste voltam amanhã.`;
     } else if (disponiveis === 0) {
-      texto = "Não há puzzles agora. Aparecem mais quando houver partidas novas analisadas.";
+      texto = t`Não há puzzles agora. Aparecem mais quando houver partidas novas analisadas.`;
     }
-    const nomeDoBotao = acabou ? `Fazer mais ${disponiveis}` : feitos > 0 ? `Continuar (${plural(disponiveis, "falta", "faltam")})` : "Começar";
+    const nomeDoBotao = acabou ? t`Fazer mais ${disponiveis}` : feitos > 0 ? t`Continuar (${plural(disponiveis, t`falta`, t`faltam`)})` : t`Começar`;
     return criar("section", { class: "painel cartao-hoje" },
       criar("div", {},
-        criar("h2", {}, acabou ? "Feito por hoje" : `Os teus ${PUZZLES_POR_DIA} de hoje`),
+        criar("h2", {}, acabou ? t`Feito por hoje` : t`Os teus ${PUZZLES_POR_DIA} de hoje`),
         criar("p", {}, texto),
         criar("div", { class: "pontos" }, Array.from({ length: PUZZLES_POR_DIA }, (_, i) => criar("i", { class: i < feitos ? "feito" : "" }))),
-        criar("p", { class: "fraco" }, seguidos === 0 ? "Começa hoje a tua série de dias." : `${plural(seguidos, "dia seguido", "dias seguidos")} a treinar.`)),
+        criar("p", { class: "fraco" }, seguidos === 0 ? t`Começa hoje a tua série de dias.` : t`${plural(seguidos, t`dia seguido`, t`dias seguidos`)} a treinar.`)),
       disponiveis === 0 ? null : criar("button", {
-        class: acabou ? "" : "principal", onclick: () => comecarSessao("Treino de hoje", null, acabou ? PUZZLES_POR_DIA : faltam),
+        class: acabou ? "" : "principal", onclick: () => comecarSessao(t`Treino de hoje`, null, acabou ? PUZZLES_POR_DIA : faltam),
       }, nomeDoBotao));
   }
 
@@ -143,9 +144,9 @@ function mostrarInicio(raiz, comecar) {
       class: "cartao-tema", disabled: !haPorFazer, onclick: () => comecarSessao(TEMAS[chave].nome, chave, PUZZLES_POR_DIA),
     },
     criar("b", {}, TEMAS[chave].nome),
-    criar("span", { class: "fraco" }, `${plural(meus, "erro teu", "erros teus")} e ${doTema.length - meus} de adversários`),
+    criar("span", { class: "fraco" }, t`${plural(meus, t`erro teu`, t`erros teus`)} e ${doTema.length - meus} de adversários`),
     barraDeProgresso(resolvidos, doTema.length),
-    criar("span", { class: "fraco" }, `${resolvidos} de ${doTema.length} resolvidos`));
+    criar("span", { class: "fraco" }, t`${resolvidos} de ${doTema.length} resolvidos`));
   }
 
   function linhaDePartida(partida) {
@@ -155,24 +156,24 @@ function mostrarInicio(raiz, comecar) {
     const letra = { vitoria: "W", derrota: "L", empate: "D" }[partida.resultado] ?? "–";
     return criar("a", { class: "linha-partida", href: `#correct/${partida.id}` },
       criar("span", { class: `resultado ${partida.resultado}` }, letra),
-      criar("b", {}, partida.nome || `Contra ${adversario}`),
+      criar("b", {}, partida.nome || t`Contra ${adversario}`),
       criar("span", { class: "fraco" }, textoData(partida.data)),
-      criar("span", {}, `${resolvidos} de ${problemas.length} corrigidos`));
+      criar("span", {}, t`${resolvidos} de ${problemas.length} corrigidos`));
   }
 
   function desenhar() {
     const agora = Date.now();
     const problemas = listarProblemas(loja.partidas);
     if (problemas.length === 0) {
-      conteudo.replaceChildren(criar("div", { class: "vazio" }, "Ainda não há erros para treinar. Aparecem aqui quando houver partidas analisadas."));
+      conteudo.replaceChildren(criar("div", { class: "vazio" }, t`Ainda não há erros para treinar. Aparecem aqui quando houver partidas analisadas.`));
       return;
     }
     const temas = Object.keys(TEMAS).filter((chave) => problemasClaros(problemas, chave).length > 0);
     const recentes = loja.partidas.filter((partida) => listarProblemas([partida]).length > 0).slice(0, PARTIDAS_RECENTES);
     conteudo.replaceChildren(
       cartaoDeHoje(problemas, agora),
-      criar("section", {}, criar("h2", {}, "Treinar um tipo de erro"), criar("div", { class: "temas" }, temas.map((chave) => cartaoDeTema(chave, problemas, agora)))),
-      criar("section", {}, criar("h2", {}, "Corrigir uma partida recente"), criar("div", { class: "lista" }, recentes.map(linhaDePartida))));
+      criar("section", {}, criar("h2", {}, t`Treinar um tipo de erro`), criar("div", { class: "temas" }, temas.map((chave) => cartaoDeTema(chave, problemas, agora)))),
+      criar("section", {}, criar("h2", {}, t`Corrigir uma partida recente`), criar("div", { class: "lista" }, recentes.map(linhaDePartida))));
   }
 
   desenhar();
@@ -208,13 +209,13 @@ function mostrarSessao(raiz, { nome, problemas, continuar, sair }) {
   const texto = criar("div", { class: "texto-fala", "aria-live": "polite" });
   // Três lugares fixos: um segundo clique nunca apanha um botão diferente a meio de uma resposta.
   const botaoPista = criar("button", { onclick: darPista });
-  const botaoSolucao = criar("button", { onclick: verSolucao }, "Ver solução");
-  const botaoContinuacao = criar("button", { onclick: verContinuacao }, "Continuação");
-  const botaoFicaAssim = criar("button", { class: "principal", onclick: aceitarBoa }, "Fica assim");
+  const botaoSolucao = criar("button", { onclick: verSolucao }, t`Ver solução`);
+  const botaoContinuacao = criar("button", { onclick: verContinuacao }, t`Continuação`);
+  const botaoFicaAssim = criar("button", { class: "principal", onclick: aceitarBoa }, t`Fica assim`);
   const botaoSeguinte = criar("button", { class: "principal", onclick: seguir });
   const botoes = criar("div", { class: "botoes-puzzle" });
   const origem = criar("div", { class: "fraco origem-puzzle" });
-  const botaoSair = criar("button", { "aria-label": "Sair do treino", title: "Sair do treino", onclick: sair }, icone(ICONES.voltar));
+  const botaoSair = criar("button", { "aria-label": t`Sair do treino`, title: t`Sair do treino`, onclick: sair }, icone(ICONES.voltar));
   const mesa = criar("div", { class: "mesa" }, zonaTabuleiro, criar("div", { class: "lado" },
     criar("section", { class: "painel puzzle" },
       criar("header", { class: "cabecalho-revisao" }, botaoSair, criar("h1", {}, nome), criarBotaoSom()),
@@ -240,7 +241,7 @@ function mostrarSessao(raiz, { nome, problemas, continuar, sair }) {
 
   function mostrarAvanco() {
     pontos.replaceChildren(...problemas.map((_, i) => criar("i", { class: resultados[i] ?? (i === posicao ? "atual" : "") })));
-    contagem.textContent = `${posicao + 1} de ${problemas.length}`;
+    contagem.textContent = t`Puzzle ${posicao + 1} de ${problemas.length}`;
   }
 
   function mateInicial() {
@@ -267,8 +268,8 @@ function mostrarSessao(raiz, { nome, problemas, continuar, sair }) {
     sequencia = problema.jogada.seguimento;
     feitas = 0;
     mostrar({ podeJogar: true });
-    const pergunta = eMate() ? `Tens mate em ${mateInicial()}. Encontra-o.` : PERGUNTAS[problema.jogada.motivo];
-    falar(`Jogas de ${cor}`, [pergunta]);
+    const pergunta = eMate() ? t`Tens mate em ${mateInicial()}. Encontra-o.` : PERGUNTAS[problema.jogada.motivo];
+    falar(t`Jogas de ${t(cor)}`, [pergunta]);
     mostrarBotoesDeAjuda();
   }
 
@@ -287,7 +288,7 @@ function mostrarSessao(raiz, { nome, problemas, continuar, sair }) {
   }
 
   function mostrarBotoesDeAjuda() {
-    botaoPista.textContent = pistas === 0 ? "Pista" : "Outra pista";
+    botaoPista.textContent = pistas === 0 ? t`Pista` : t`Outra pista`;
     botaoPista.disabled = pistas === 2;
     botaoSolucao.disabled = false;
     botaoFicaAssim.disabled = false;
@@ -297,7 +298,7 @@ function mostrarSessao(raiz, { nome, problemas, continuar, sair }) {
   }
 
   function textoDoSeguinte() {
-    return posicao === problemas.length - 1 ? "Resultado" : "Seguinte";
+    return posicao === problemas.length - 1 ? t`Resultado` : t`Seguinte`;
   }
 
   function seguir() {
@@ -320,9 +321,9 @@ function mostrarSessao(raiz, { nome, problemas, continuar, sair }) {
     const [melhor] = sequencia;
     const peca = new Chess(fen).get(melhor.slice(0, 2)).type;
     if (pistas === 1) {
-      falar("Pista", [`Mexe ${NOME_PECA[peca]}.`]);
+      falar(t`Pista`, [t`Mexe ${NOME_PECA[peca]}.`]);
     } else {
-      falar("Pista", [`É ${NOME_PECA[peca]}, em ${melhor.slice(0, 2)}. Para onde vai?`]);
+      falar(t`Pista`, [t`É ${NOME_PECA[peca]}, em ${melhor.slice(0, 2)}. Para onde vai?`]);
       tabuleiro.chao.setAutoShapes([{ orig: melhor.slice(0, 2), brush: "green" }]);
     }
     mostrarBotoesDeAjuda();
@@ -361,12 +362,12 @@ function mostrarSessao(raiz, { nome, problemas, continuar, sair }) {
     let explicacao = [];
     // Depois da primeira jogada só os mates continuam, e aí o que falhou foi o próprio mate.
     if (!eMate()) {
-      explicacao = explicar(jogada.lan, resposta, linhas[0]).filter(({ titulo, texto: frase }) => titulo === "Problema" || frase.startsWith("Contas"));
+      explicacao = explicar(jogada.lan, resposta, linhas[0]).filter(({ titulo, eConta }) => titulo === t`Problema` || eConta);
     }
-    const semProblema = eMate() ? "O rei dele escapa: já não há mate." : `Ficas com ${Math.round(vitoriaDe(jogada.color, linhas[0]))}% de hipóteses. Há melhor.`;
+    const semProblema = eMate() ? t`O rei dele escapa: já não há mate.` : t`Ficas com ${Math.round(vitoriaDe(jogada.color, linhas[0]))}% de hipóteses. Há melhor.`;
     const linhasDaFala = explicacao.length === 0 ? [semProblema] : mostrarExplicacao(explicacao);
     const foiAMesma = feitas === 1 && jogada.lan === problema.jogada.uci;
-    falar(`${sanComFiguras(jogada.san)} não chega`, [...(foiAMesma ? ["Foi o que se jogou na partida."] : []), ...linhasDaFala, "Tenta outra vez."], TIPOS.erro);
+    falar(t`${sanComFiguras(jogada.san)} não chega`, [...(foiAMesma ? [t`Foi o que se jogou na partida.`] : []), ...linhasDaFala, t`Tenta outra vez.`], TIPOS.erro);
     voltarAtras({ tipo: TIPOS.erro, setaResposta: resposta[0] ?? null });
   }
 
@@ -377,7 +378,7 @@ function mostrarSessao(raiz, { nome, problemas, continuar, sair }) {
 
   function pedirMelhor(jogada) {
     boa ??= { fen, uci: jogada.lan, resultado: precisouDeAjuda ? "ajuda" : "primeira" };
-    falar(`${sanComFiguras(jogada.san)} é boa, mas há melhor`, ["Já resolve o puzzle. Procura a melhor, ou fica assim."], TIPOS.boa);
+    falar(t`${sanComFiguras(jogada.san)} é boa, mas há melhor`, [t`Já resolve o puzzle. Procura a melhor, ou fica assim.`], TIPOS.boa);
     voltarAtras({ tipo: TIPOS.boa });
   }
 
@@ -385,7 +386,7 @@ function mostrarSessao(raiz, { nome, problemas, continuar, sair }) {
     fen = boa.fen;
     ultima = boa.uci;
     mostrar({ tipo: TIPOS.boa });
-    acabarProblema(boa.resultado, "Boa jogada", boa.uci);
+    acabarProblema(boa.resultado, t`Boa jogada`, boa.uci);
   }
 
   async function registar(acertou) {
@@ -399,12 +400,12 @@ function mostrarSessao(raiz, { nome, problemas, continuar, sair }) {
 
   function oQueSePassouNaPartida() {
     const { jogada, partida, indice } = problema;
-    const quem = eErroMeu(problema) ? "jogaste" : "o adversário jogou";
+    const oQueSeJogou = eErroMeu(problema) ? t`jogaste ${sanComFiguras(jogada.san)}` : t`o adversário jogou ${sanComFiguras(jogada.san)}`;
     const resposta = partida.analise.jogadas[indice + 1]?.seguimento ?? [];
-    const erro = explicar(jogada.uci, resposta, jogada).find(({ titulo }) => titulo === "Problema");
+    const erro = explicar(jogada.uci, resposta, jogada).find(({ titulo }) => titulo === t`Problema`);
     // As explicações falam sempre para quem resolve, que aqui faz de adversário.
     const consequencia = erro === undefined || !eErroMeu(problema) ? "" : ` ${erro.texto}`;
-    return { titulo: "Na partida", texto: `${quem} ${sanComFiguras(jogada.san)}.${consequencia}` };
+    return { titulo: t`Na partida`, texto: `${oQueSeJogou}.${consequencia}` };
   }
 
   function acabarProblema(resultado, titulo, uciJogada) {
@@ -415,21 +416,21 @@ function mostrarSessao(raiz, { nome, problemas, continuar, sair }) {
     registar(resultado === "primeira");
     const { jogada, partida, indice } = problema;
     const solucao = explicar(jogada.melhor, jogada.seguimento.slice(1), indice > 0 ? partida.analise.jogadas[indice - 1] : jogada);
-    const efeito = solucao.find(({ titulo: nomeDaLinha }) => nomeDaLinha === "O que faz");
+    const efeito = solucao.find(({ titulo: nomeDaLinha }) => nomeDaLinha === t`O que faz`);
     const linhas = [];
     if (uciJogada !== jogada.melhor && !eMate()) {
-      linhas.push({ titulo: "Ainda melhor", texto: `${sanComFiguras(jogada.melhor_san)}${efeito === undefined ? "." : `: ${efeito.texto}`}` });
+      linhas.push({ titulo: t`Ainda melhor`, texto: `${sanComFiguras(jogada.melhor_san)}${efeito === undefined ? "." : `: ${efeito.texto}`}` });
     } else if (efeito !== undefined) {
-      linhas.push({ titulo: "Porquê", texto: `${sanComFiguras(jogada.melhor_san)} ${efeito.texto}` });
+      linhas.push({ titulo: t`Porquê`, texto: `${sanComFiguras(jogada.melhor_san)} ${efeito.texto}` });
     }
-    linhas.push(oQueSePassouNaPartida(), { titulo: "Para a próxima", texto: LICOES[jogada.motivo] });
+    linhas.push(oQueSePassouNaPartida(), { titulo: t`Para a próxima`, texto: LICOES[jogada.motivo] });
     if (resultado !== "primeira") {
-      linhas.push({ titulo: "", texto: "Volta a aparecer amanhã." });
+      linhas.push({ titulo: "", texto: t`Volta a aparecer amanhã.` });
     }
     falar(titulo, mostrarExplicacao(linhas), resultado === "solucao" ? TIPOS.livro : TIPOS.melhor);
 
-    origem.replaceChildren(`${partida.brancas.nome} contra ${partida.pretas.nome}, ${textoData(partida.data)}, jogada ${Math.floor(indice / 2) + 1}. `,
-      criar("a", { href: `#analise/${partida.id}` }, "Ver a partida"));
+    origem.replaceChildren(t`${partida.brancas.nome} contra ${partida.pretas.nome}, ${textoData(partida.data)}, jogada ${Math.floor(indice / 2) + 1}. `,
+      criar("a", { href: `#analise/${partida.id}` }, t`Ver a partida`));
     botaoPista.disabled = true;
     botaoSeguinte.disabled = false;
     botoes.replaceChildren(botaoPista, botaoContinuacao, botaoSeguinte);
@@ -444,7 +445,7 @@ function mostrarSessao(raiz, { nome, problemas, continuar, sair }) {
     ultima = solucao.lan;
     mostrar({ tipo: TIPOS.melhor });
     tocarJogada(solucao.san);
-    acabarProblema("solucao", `A melhor era ${sanComFiguras(solucao.san)}`, jogada.melhor);
+    acabarProblema("solucao", t`A melhor era ${sanComFiguras(solucao.san)}`, jogada.melhor);
   }
 
   function pararContinuacao() {
@@ -478,7 +479,7 @@ function mostrarSessao(raiz, { nome, problemas, continuar, sair }) {
   function passar(jogada) {
     const resultado = boa?.resultado ?? (precisouDeAjuda ? "ajuda" : "primeira");
     mostrar({ tipo: TIPOS.melhor });
-    acabarProblema(resultado, resultado === "primeira" && boa === null ? "À primeira!" : "Conseguiste", eMate() ? null : jogada.lan);
+    acabarProblema(resultado, resultado === "primeira" && boa === null ? t`À primeira!` : t`Conseguiste`, eMate() ? null : jogada.lan);
   }
 
   async function responder(jogada) {
@@ -489,7 +490,7 @@ function mostrarSessao(raiz, { nome, problemas, continuar, sair }) {
     fen = jogada.after;
     ultima = jogada.lan;
     mostrar();
-    falar("A verificar…", []);
+    falar(t`A verificar…`, []);
     for (const botao of botoes.children) {
       botao.disabled = true;
     }
@@ -524,7 +525,7 @@ function mostrarSessao(raiz, { nome, problemas, continuar, sair }) {
     pistas = 0;
     tocarJogada(resposta.san);
     mostrar({ podeJogar: true });
-    falar(`${sanComFiguras(jogada.san)} é boa`, [`Ele respondeu ${sanComFiguras(resposta.san)}. Continua até ao mate.`], TIPOS.melhor);
+    falar(t`${sanComFiguras(jogada.san)} é boa`, [t`Ele respondeu ${sanComFiguras(resposta.san)}. Continua até ao mate.`], TIPOS.melhor);
     mostrarBotoesDeAjuda();
   }
 
@@ -533,16 +534,16 @@ function mostrarSessao(raiz, { nome, problemas, continuar, sair }) {
     const certos = resultados.filter((resultado) => resultado === "primeira").length;
     const porTreinar = problemas.filter((_, i) => resultados[i] !== "primeira").map(({ jogada }) => jogada.motivo);
     const licoes = [...new Set(porTreinar)].map((motivo) => LICOES[motivo]);
-    const maisUns = continuar === null ? null : criar("button", { onclick: continuar }, `Fazer mais ${PUZZLES_POR_DIA}`);
-    const acabar = criar("button", { class: "principal", onclick: sair }, "Acabar");
+    const maisUns = continuar === null ? null : criar("button", { onclick: continuar }, t`Fazer mais ${PUZZLES_POR_DIA}`);
+    const acabar = criar("button", { class: "principal", onclick: sair }, t`Acabar`);
     mesa.replaceWith(criar("section", { class: "painel fim-puzzles" },
-      criar("h1", {}, `${certos} de ${problemas.length} à primeira`),
+      criar("h1", {}, t`${certos} de ${problemas.length} à primeira`),
       criar("ul", { class: "resultados-puzzles" }, problemas.map(({ jogada, partida, indice }, i) => criar("li", {},
         medalha(RESULTADOS[resultados[i]].tipo, true),
-        criar("span", {}, `${RESULTADOS[resultados[i]].nome}: a melhor era ${sanComFiguras(jogada.melhor_san)}`),
-        criar("a", { class: "fraco", href: `#analise/${partida.id}` }, `jogada ${Math.floor(indice / 2) + 1}, ${textoData(partida.data)}`)))),
-      licoes.length === 0 ? criar("p", {}, "Não falhaste nenhum. Voltam daqui a uns dias, para confirmar que ficou.") : criar("div", {},
-        criar("h2", {}, "Leva isto para a próxima partida"),
+        criar("span", {}, t`${RESULTADOS[resultados[i]].nome}: a melhor era ${sanComFiguras(jogada.melhor_san)}`),
+        criar("a", { class: "fraco", href: `#analise/${partida.id}` }, t`jogada ${Math.floor(indice / 2) + 1}, ${textoData(partida.data)}`)))),
+      licoes.length === 0 ? criar("p", {}, t`Não falhaste nenhum. Voltam daqui a uns dias, para confirmar que ficou.`) : criar("div", {},
+        criar("h2", {}, t`Leva isto para a próxima partida`),
         criar("ul", {}, licoes.map((licao) => criar("li", {}, licao[0].toUpperCase() + licao.slice(1))))),
       criar("div", { class: "fila" }, acabar, maisUns)));
     acabar.focus();

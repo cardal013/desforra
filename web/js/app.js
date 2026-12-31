@@ -13,6 +13,7 @@ import { ecraPadroes } from "./ecra_padroes.js";
 import { ecraDefinicoes, perguntarUtilizador } from "./ecra_definicoes.js";
 import { ecraFeedback } from "./ecra_feedback.js";
 import { aAtualizar, vigiarAtualizacoes } from "./atualizacao.js";
+import { t } from "./idioma.js";
 
 const MS_ENTRE_SINAIS_DE_VIDA = 30_000;
 const MS_ENTRE_PROCURAS = 60_000;
@@ -46,7 +47,7 @@ function mostrarFila() {
   const caixa = document.getElementById("estado-fila");
   const faltam = quantasFaltam();
   caixa.hidden = faltam === 0;
-  caixa.querySelector("span").textContent = faltam === 1 ? "A analisar 1 partida" : `A analisar ${faltam} partidas`;
+  caixa.querySelector("span").textContent = faltam === 1 ? t`A analisar 1 partida` : t`A analisar ${faltam} partidas`;
   caixa.querySelector("progress").value = loja.avanco;
 }
 
@@ -74,7 +75,7 @@ async function abrirUltima() {
     }
   }
   if (loja.partidas.length === 0) {
-    avisar("Não encontrei partidas tuas neste mês. Carrega em \"Atualizar\", nas Partidas.");
+    avisar(t`Não encontrei partidas tuas neste mês. Carrega em "Atualizar", nas Partidas.`);
   } else {
     location.hash = `#analise/${loja.partidas[0].id}`;
   }
@@ -91,7 +92,7 @@ async function procurarSozinha() {
   try {
     const { novas } = await importarPartidas(MESES_A_PROCURAR, true);
     if (novas.length > 0) {
-      avisar(novas.length === 1 ? "1 partida nova." : `${novas.length} partidas novas.`);
+      avisar(novas.length === 1 ? t`1 partida nova.` : t`${novas.length} partidas novas.`);
     }
   } catch {
     return;
@@ -100,16 +101,16 @@ async function procurarSozinha() {
 
 async function sincronizar() {
   botaoSincronizar.disabled = true;
-  botaoSincronizar.textContent = "A sincronizar…";
+  botaoSincronizar.textContent = t`A sincronizar…`;
   try {
     await pedir("POST", "/api/sincronizar", {});
     await carregarTudo();
-    avisar("Sincronizado.");
+    avisar(t`Sincronizado.`);
   } catch (erro) {
     avisar(erro.message, true);
   }
   botaoSincronizar.disabled = false;
-  botaoSincronizar.textContent = "Sincronizar";
+  botaoSincronizar.textContent = t`Sincronizar`;
 }
 
 async function darSinalDeVida() {
@@ -122,7 +123,7 @@ async function darSinalDeVida() {
   versaoAberta ??= versao;
   if (versao !== versaoAberta && !aAtualizar()) {
     versaoAberta = versao;
-    avisar("Há uma versão nova da app: fecha a janela e volta a abrir.");
+    avisar(t`Há uma versão nova da app: fecha a janela e volta a abrir.`);
   }
 }
 

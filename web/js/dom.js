@@ -1,4 +1,6 @@
 // Ajudas para criar elementos. O texto entra sempre como texto, nunca como HTML.
+import { regiao, t } from "./idioma.js";
+
 export function criar(etiqueta, atributos = {}, ...filhos) {
   const elemento = document.createElement(etiqueta);
   for (const [nome, valor] of Object.entries(atributos)) {
@@ -42,7 +44,7 @@ export function sanComFiguras(san, cor = "w") {
 export function textoVantagem(avaliacao) {
   if (avaliacao.mate !== null && avaliacao.mate !== undefined) {
     if (avaliacao.acabou) {
-      return "Mate";
+      return t`Mate`;
     }
     return `M${Math.abs(avaliacao.mate)}`;
   }
@@ -51,11 +53,11 @@ export function textoVantagem(avaliacao) {
 }
 
 export function textoData(data_s) {
-  return new Date(data_s * 1000).toLocaleDateString("pt-PT", { day: "2-digit", month: "short", year: "numeric" });
+  return new Date(data_s * 1000).toLocaleDateString(regiao(), { day: "2-digit", month: "short", year: "numeric" });
 }
 
 export function numero(valor, casas = 1) {
-  return valor.toLocaleString("pt-PT", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+  return valor.toLocaleString(regiao(), { minimumFractionDigits: casas, maximumFractionDigits: casas });
 }
 
 const ESPACO_SVG = "http://www.w3.org/2000/svg";

@@ -2,20 +2,21 @@ import { criar, avisar, icone, numero, textoData } from "./dom.js";
 import { abrirMenuPartida } from "./menu_partida.js";
 import { nivelNaPartida } from "./nivel.js";
 import { loja, alterarPartida, encontrarPartida, importarDoAdversario, importarPartidas, pedir, carregarTudo } from "./loja.js";
+import { regiao, t } from "./idioma.js";
 
 const PARTIDAS_POR_PAGINA = 60;
 const SEGUNDOS_DE_ATRASO_A_AVISAR = 120;
 const ICONE_ATUALIZAR = "M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7";
 export const ICONE_LUPA = "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5";
 export const LETRA_RESULTADO = { vitoria: "W", derrota: "L", empate: "D", desconhecido: "?" };
-export const NOME_RITMO = { bullet: "Bullet", blitz: "Blitz", rapid: "Rápidas", daily: "Diárias", classical: "Clássicas", ultraBullet: "UltraBullet" };
+export const NOME_RITMO = { bullet: "Bullet", blitz: "Blitz", rapid: t`Rápidas`, daily: t`Diárias`, classical: t`Clássicas`, ultraBullet: "UltraBullet" };
 
 const filtros = { texto: "", mostrar: "todas", resultado: "", ritmo: "" };
 let mesesPedidos = 2;
 
 export function listarPastas() {
   const pastas = new Set(loja.partidas.map((partida) => partida.pasta).filter((pasta) => pasta !== ""));
-  return [...pastas].sort((a, b) => a.localeCompare(b, "pt"));
+  return [...pastas].sort((a, b) => a.localeCompare(b, regiao()));
 }
 
 function estaGuardada(partida) {
@@ -62,27 +63,27 @@ export async function trocarFavorita(identificador) {
 
 export function abrirGuardar(identificador) {
   const partida = encontrarPartida(identificador);
-  const campo = criar("input", { list: "pastas", value: partida.pasta, placeholder: "Ex.: Para rever", maxlength: 60 });
+  const campo = criar("input", { list: "pastas", value: partida.pasta, placeholder: t`Ex.: Para rever`, maxlength: 60 });
   const janela = criar("dialog", {},
     criar("form", { method: "dialog", onsubmit: guardar },
-      criar("h2", {}, "Guardar partida"),
-      criar("label", {}, "Pasta (escolhe uma ou escreve o nome de uma nova)", campo),
+      criar("h2", {}, t`Guardar partida`),
+      criar("label", {}, t`Pasta (escolhe uma ou escreve o nome de uma nova)`, campo),
       criar("datalist", { id: "pastas" }, listarPastas().map((pasta) => criar("option", { value: pasta }))),
       criar("div", { class: "fila" },
-        criar("button", { class: "principal" }, "Guardar"),
-        criar("button", { type: "button", onclick: () => janela.close() }, "Cancelar"),
-        partida.pasta === "" ? null : criar("button", { type: "button", onclick: tirar }, "Tirar da pasta"))));
+        criar("button", { class: "principal" }, t`Guardar`),
+        criar("button", { type: "button", onclick: () => janela.close() }, t`Cancelar`),
+        partida.pasta === "" ? null : criar("button", { type: "button", onclick: tirar }, t`Tirar da pasta`))));
 
   async function mudarPasta(pasta) {
     try {
       await alterarPartida(identificador, { pasta });
-      avisar(pasta === "" ? "Partida tirada da pasta." : `Guardada em "${pasta}".`);
+      avisar(pasta === "" ? t`Partida tirada da pasta.` : t`Guardada em "${pasta}".`);
     } catch (erro) {
       avisar(erro.message, true);
     }
   }
   function guardar() {
-    mudarPasta(campo.value.trim() || "Guardadas");
+    mudarPasta(campo.value.trim() || t`Guardadas`);
   }
   function tirar() {
     janela.close();
@@ -94,16 +95,16 @@ export function abrirGuardar(identificador) {
 }
 
 function abrirPgn() {
-  const texto = criar("textarea", { rows: 9, required: true, placeholder: "Cola aqui o PGN" });
-  const cor = criar("select", {}, criar("option", { value: "brancas" }, "Joguei de brancas"), criar("option", { value: "pretas" }, "Joguei de pretas"));
+  const texto = criar("textarea", { rows: 9, required: true, placeholder: t`Cola aqui o PGN` });
+  const cor = criar("select", {}, criar("option", { value: "brancas" }, t`Joguei de brancas`), criar("option", { value: "pretas" }, t`Joguei de pretas`));
   const janela = criar("dialog", {},
     criar("form", { onsubmit: juntar },
-      criar("h2", {}, "Juntar partida por PGN"),
+      criar("h2", {}, t`Juntar partida por PGN`),
       criar("label", {}, "PGN", texto),
-      criar("label", {}, "A tua cor", cor),
+      criar("label", {}, t`A tua cor`, cor),
       criar("div", { class: "fila" },
-        criar("button", { class: "principal" }, "Juntar e analisar"),
-        criar("button", { type: "button", onclick: () => janela.close() }, "Cancelar"))));
+        criar("button", { class: "principal" }, t`Juntar e analisar`),
+        criar("button", { type: "button", onclick: () => janela.close() }, t`Cancelar`))));
 
   async function juntar(evento) {
     evento.preventDefault();
@@ -116,7 +117,7 @@ function abrirPgn() {
         temJogadas = false;
       }
       if (!temJogadas) {
-        throw new Error("Esse PGN não se consegue ler. Confirma que copiaste a partida toda.");
+        throw new Error(t`Esse PGN não se consegue ler. Confirma que copiaste a partida toda.`);
       }
       const partida = await pedir("POST", "/api/pgn", { pgn: texto.value, cor_minha: cor.value });
       await carregarTudo();
@@ -132,14 +133,14 @@ function abrirPgn() {
 }
 
 function abrirFaltaUma() {
-  const campo = criar("input", { required: true, placeholder: "Ex.: MDKing23", maxlength: 40, spellcheck: "false", autocomplete: "off" });
-  const botao = criar("button", { class: "principal" }, "Ir buscar");
+  const campo = criar("input", { required: true, placeholder: t`Ex.: MDKing23`, maxlength: 40, spellcheck: "false", autocomplete: "off" });
+  const botao = criar("button", { class: "principal" }, t`Ir buscar`);
   const janela = criar("dialog", {},
     criar("form", { onsubmit: buscar },
-      criar("h2", {}, "Falta uma partida?"),
-      criar("p", { class: "fraco" }, "A tua lista no chess.com pode atrasar-se meia hora. A do adversário costuma ter logo a partida."),
-      criar("label", {}, "Contra quem jogaste", campo),
-      criar("div", { class: "fila" }, botao, criar("button", { type: "button", onclick: () => janela.close() }, "Cancelar"))));
+      criar("h2", {}, t`Falta uma partida?`),
+      criar("p", { class: "fraco" }, t`A tua lista no chess.com pode atrasar-se meia hora. A do adversário costuma ter logo a partida.`),
+      criar("label", {}, t`Contra quem jogaste`, campo),
+      criar("div", { class: "fila" }, botao, criar("button", { type: "button", onclick: () => janela.close() }, t`Cancelar`))));
 
   async function buscar(evento) {
     evento.preventDefault();
@@ -148,10 +149,10 @@ function abrirFaltaUma() {
     try {
       const { novas, encontradas } = await importarDoAdversario(nome);
       if (novas.length > 0) {
-        avisar(novas.length === 1 ? `Já cá está a partida contra ${nome}.` : `${novas.length} partidas novas contra ${nome}.`);
+        avisar(novas.length === 1 ? t`Já cá está a partida contra ${nome}.` : t`${novas.length} partidas novas contra ${nome}.`);
         janela.close();
       } else {
-        avisar(encontradas > 0 ? `As partidas contra ${nome} que o chess.com mostra já cá estavam.` : `Não encontrei partidas tuas contra ${nome} neste mês.`, true);
+        avisar(encontradas > 0 ? t`As partidas contra ${nome} que o chess.com mostra já cá estavam.` : t`Não encontrei partidas tuas contra ${nome} neste mês.`, true);
       }
     } catch (erro) {
       avisar(erro.message, true);
@@ -190,25 +191,25 @@ function textoVariacao(variacao, titulo) {
 function linhaJogador(partida, cor, variacao) {
   const jogador = partida[cor];
   const souEu = cor === partida.cor_minha;
-  const tituloDoRating = souEu ? "O teu rating depois da partida" : "Rating do adversário";
+  const tituloDoRating = souEu ? t`O teu rating depois da partida` : t`Rating do adversário`;
   return criar("div", { class: "jogador-linha" },
     criar("i", { class: `cor ${cor}` }),
     criar("b", {}, jogador.nome),
-    jogador.rating === null ? null : criar("span", { class: `rating ${souEu ? "meu" : ""}`, title: partida.de_outro ? "Rating depois da partida" : tituloDoRating }, String(jogador.rating)),
-    souEu ? textoVariacao(variacao, partida.de_outro ? "Mudança no rating" : "Mudança no teu rating") : null);
+    jogador.rating === null ? null : criar("span", { class: `rating ${souEu ? "meu" : ""}`, title: partida.de_outro ? t`Rating depois da partida` : tituloDoRating }, String(jogador.rating)),
+    souEu ? textoVariacao(variacao, partida.de_outro ? t`Mudança no rating` : t`Mudança no teu rating`) : null);
 }
 
 // Precisão e nível de cada jogador, nas mesmas linhas dos nomes.
 function linhaJogo(partida, cor) {
   const precisao = partida.analise.precisao[cor];
   const nivel = nivelNaPartida(partida, cor);
-  let quem = cor === partida.cor_minha ? "Jogaste" : "O adversário jogou";
+  let quem = cor === partida.cor_minha ? t`Jogaste` : t`O adversário jogou`;
   if (partida.de_outro) {
-    quem = "Jogou";
+    quem = t`Jogou`;
   }
   return criar("div", { class: `jogo-linha ${cor === partida.cor_minha ? "" : "fraco"}` },
-    criar("span", { title: "Precisão" }, precisao === null ? "–" : `${numero(precisao)} %`),
-    nivel === null ? null : criar("span", { class: "nivel", title: `${quem} como alguém de cerca de ${nivel} (estimativa)` }, `nível ${nivel}`));
+    criar("span", { title: t`Precisão` }, precisao === null ? "–" : `${numero(precisao)} %`),
+    nivel === null ? null : criar("span", { class: "nivel", title: t`${quem} como alguém de cerca de ${nivel} (estimativa)` }, t`nível ${nivel}`));
 }
 
 export function cartaoPartida(partida, variacao) {
@@ -220,21 +221,21 @@ export function cartaoPartida(partida, variacao) {
   };
   let jogo;
   if (loja.emAnalise === partida.id || analise === null) {
-    jogo = criar("span", { class: "fraco" }, loja.emAnalise === partida.id ? "A analisar…" : partida.de_outro ? "Clica para analisar" : "Por analisar");
+    jogo = criar("span", { class: "fraco" }, loja.emAnalise === partida.id ? t`A analisar…` : partida.de_outro ? t`Clica para analisar` : t`Por analisar`);
   } else {
     jogo = [linhaJogo(partida, "brancas"), linhaJogo(partida, "pretas")];
   }
 
   return criar("div", { class: partida.de_outro ? "partida de-outro" : "partida", tabindex: 0, role: "link", onclick: abrir, oncontextmenu: partida.de_outro ? null : (evento) => abrirMenuPartida(evento, partida.id), onkeydown: (evento) => { if (evento.key === "Enter" && evento.target === evento.currentTarget) { abrir(); } } },
-    criar("span", { class: `resultado ${partida.resultado}`, title: partida.motivo }, LETRA_RESULTADO[partida.resultado]),
+    criar("span", { class: `resultado ${partida.resultado}`, title: t(partida.motivo) }, LETRA_RESULTADO[partida.resultado]),
     criar("div", {}, partida.nome === "" ? null : criar("div", { class: "nome-partida" }, partida.nome), linhaJogador(partida, "brancas", variacao), linhaJogador(partida, "pretas", variacao)),
     criar("div", { class: "abertura fraco" }, analise ? analise.abertura.nome : ""),
     criar("div", { class: "jogo" }, jogo),
     criar("div", { class: "data fraco" }, textoData(partida.data), criar("br"), NOME_RITMO[partida.ritmo] ?? ""),
     partida.de_outro ? null : criar("div", { class: "fila" },
       partida.pasta === "" ? null : criar("span", { class: "etiqueta-pasta" }, partida.pasta),
-      criar("button", { class: `icone ${partida.favorita ? "ligado" : ""}`, "aria-label": "Favorita", "aria-pressed": String(partida.favorita), title: "Favorita", onclick: semAbrir(trocarFavorita) }, partida.favorita ? "★" : "☆"),
-      criar("button", { onclick: semAbrir(abrirGuardar) }, "Guardar")));
+      criar("button", { class: `icone ${partida.favorita ? "ligado" : ""}`, "aria-label": t`Favorita`, "aria-pressed": String(partida.favorita), title: t`Favorita`, onclick: semAbrir(trocarFavorita) }, partida.favorita ? "★" : "☆"),
+      criar("button", { onclick: semAbrir(abrirGuardar) }, t`Guardar`)));
 }
 
 function escolha(nome, opcoes, aoMudar) {
@@ -246,11 +247,11 @@ function escolha(nome, opcoes, aoMudar) {
 }
 
 function horaDe(segundos) {
-  return new Date(segundos * 1000).toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" });
+  return new Date(segundos * 1000).toLocaleTimeString(regiao(), { hour: "2-digit", minute: "2-digit" });
 }
 
 export function textoPorChegar(porChegar) {
-  return `O chess.com ainda não mostra a partida que acabaste às ${horaDe(porChegar)}. Entra sozinha quando aparecer, ou já, se carregares em "Falta uma?".`;
+  return t`O chess.com ainda não mostra a partida que acabaste às ${horaDe(porChegar)}. Entra sozinha quando aparecer, ou já, se carregares em "Falta uma?".`;
 }
 
 // O chess.com repete respostas antigas durante uns minutos, por isso diz-se até quando a lista vai.
@@ -260,9 +261,9 @@ function semNovidades(vistasAte, porChegar) {
   }
   const estaAtrasada = vistasAte > 0 && Date.now() / 1000 - vistasAte > SEGUNDOS_DE_ATRASO_A_AVISAR;
   if (!estaAtrasada) {
-    return "Não há partidas novas.";
+    return t`Não há partidas novas.`;
   }
-  return `Nada de novo. O chess.com só está a mostrar partidas até às ${horaDe(vistasAte)}. Se te falta alguma, carrega em "Falta uma?".`;
+  return t`Nada de novo. O chess.com só está a mostrar partidas até às ${horaDe(vistasAte)}. Se te falta alguma, carrega em "Falta uma?".`;
 }
 
 export function ecraPartidas(raiz) {
@@ -270,24 +271,24 @@ export function ecraPartidas(raiz) {
   const lista = criar("div", { class: "lista" });
   const contagem = criar("span", { class: "fraco" });
 
-  const pesquisa = criar("input", { type: "search", placeholder: "Procurar por jogador ou nome guardado", value: filtros.texto, "aria-label": "Pesquisar" });
+  const pesquisa = criar("input", { type: "search", placeholder: t`Procurar por jogador ou nome guardado`, value: filtros.texto, "aria-label": t`Pesquisar` });
   pesquisa.addEventListener("input", () => { filtros.texto = pesquisa.value; desenhar(); });
-  const mostrar = escolha("Mostrar", [], () => { filtros.mostrar = mostrar.value; desenhar(); });
-  const resultado = escolha("Resultado", [["", "Todos os resultados"], ["vitoria", "Vitórias"], ["derrota", "Derrotas"], ["empate", "Empates"]], () => { filtros.resultado = resultado.value; desenhar(); });
-  const ritmo = escolha("Ritmo", [["", "Todos os ritmos"], ...Object.entries(NOME_RITMO)], () => { filtros.ritmo = ritmo.value; desenhar(); });
+  const mostrar = escolha(t`Mostrar`, [], () => { filtros.mostrar = mostrar.value; desenhar(); });
+  const resultado = escolha(t`Resultado`, [["", t`Todos os resultados`], ["vitoria", t`Vitórias`], ["derrota", t`Derrotas`], ["empate", t`Empates`]], () => { filtros.resultado = resultado.value; desenhar(); });
+  const ritmo = escolha(t`Ritmo`, [["", t`Todos os ritmos`], ...Object.entries(NOME_RITMO)], () => { filtros.ritmo = ritmo.value; desenhar(); });
   resultado.value = filtros.resultado;
   ritmo.value = filtros.ritmo;
 
   const botaoAtualizar = criar("button", {
-    class: "botao-atualizar", title: "Procurar partidas novas", onclick: () => procurar(mesesPedidos, botaoAtualizar),
-  }, icone(ICONE_ATUALIZAR), "Atualizar");
-  const botaoAntigas = criar("button", { onclick: () => { mesesPedidos = Math.min(24, mesesPedidos + 3); procurar(mesesPedidos, botaoAntigas); } }, "Ir buscar mais antigas");
+    class: "botao-atualizar", title: t`Procurar partidas novas`, onclick: () => procurar(mesesPedidos, botaoAtualizar),
+  }, icone(ICONE_ATUALIZAR), t`Atualizar`);
+  const botaoAntigas = criar("button", { onclick: () => { mesesPedidos = Math.min(24, mesesPedidos + 3); procurar(mesesPedidos, botaoAntigas); } }, t`Ir buscar mais antigas`);
 
   async function procurar(meses, botao) {
     botao.disabled = true;
     try {
       const { novas, vistas_ate: vistasAte, por_chegar: porChegar } = await importarPartidas(meses);
-      avisar(novas.length === 0 ? semNovidades(vistasAte, porChegar) : novas.length === 1 ? "1 partida nova." : `${novas.length} partidas novas.`);
+      avisar(novas.length === 0 ? semNovidades(vistasAte, porChegar) : novas.length === 1 ? t`1 partida nova.` : t`${novas.length} partidas novas.`);
     } catch (erro) {
       avisar(erro.message, true);
     }
@@ -295,7 +296,7 @@ export function ecraPartidas(raiz) {
   }
 
   function desenhar() {
-    const opcoes = [["todas", "Todas as partidas"], ["favoritas", "★ Favoritas"], ["guardadas", "Guardadas"], ...listarPastas().map((pasta) => [`pasta:${pasta}`, `Pasta: ${pasta}`])];
+    const opcoes = [["todas", t`Todas as partidas`], ["favoritas", t`★ Favoritas`], ["guardadas", t`Guardadas`], ...listarPastas().map((pasta) => [`pasta:${pasta}`, t`Pasta: ${pasta}`])];
     mostrar.replaceChildren(...opcoes.map(([valor, texto]) => criar("option", { value: valor }, texto)));
     if (!opcoes.some(([valor]) => valor === filtros.mostrar)) {
       filtros.mostrar = "todas";
@@ -303,22 +304,22 @@ export function ecraPartidas(raiz) {
     mostrar.value = filtros.mostrar;
 
     const visiveis = loja.partidas.filter(passaNosFiltros);
-    contagem.textContent = `${visiveis.length} ${visiveis.length === 1 ? "partida" : "partidas"}`;
+    contagem.textContent = visiveis.length === 1 ? t`1 partida` : t`${visiveis.length} partidas`;
     const variacoes = variacoesDeRating(loja.partidas);
     lista.replaceChildren(...visiveis.slice(0, limite).map((partida) => cartaoPartida(partida, variacoes.get(partida.id))));
     if (visiveis.length > limite) {
-      lista.append(criar("button", { onclick: () => { limite += PARTIDAS_POR_PAGINA; desenhar(); } }, "Mostrar mais"));
+      lista.append(criar("button", { onclick: () => { limite += PARTIDAS_POR_PAGINA; desenhar(); } }, t`Mostrar mais`));
     }
     if (visiveis.length === 0) {
-      const texto = loja.partidas.length === 0 ? "Ainda não há partidas. Carrega em \"Atualizar\"." : "Nenhuma partida com estes filtros.";
+      const texto = loja.partidas.length === 0 ? t`Ainda não há partidas. Carrega em "Atualizar".` : t`Nenhuma partida com estes filtros.`;
       lista.append(criar("div", { class: "vazio" }, texto));
     }
   }
 
   raiz.append(
-    criar("div", { class: "titulo-partidas" }, criar("h1", {}, "Partidas"), criar("div", { class: "fila" }, criar("button", { onclick: abrirFaltaUma }, "Falta uma?"), botaoAtualizar)),
+    criar("div", { class: "titulo-partidas" }, criar("h1", {}, t`Partidas`), criar("div", { class: "fila" }, criar("button", { onclick: abrirFaltaUma }, t`Falta uma?`), botaoAtualizar)),
     criar("label", { class: "lupa" }, icone(ICONE_LUPA), pesquisa),
-    criar("div", { class: "fila filtros" }, mostrar, resultado, ritmo, criar("button", { onclick: abrirPgn }, "Colar PGN")),
+    criar("div", { class: "fila filtros" }, mostrar, resultado, ritmo, criar("button", { onclick: abrirPgn }, t`Colar PGN`)),
     criar("div", { class: "fila filtros" }, contagem, botaoAntigas),
     lista);
   desenhar();

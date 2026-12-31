@@ -3,43 +3,44 @@ import { Chess } from "../lib/chess.js";
 import {
   VALOR_PECA, contarPecas, ganhoDaTroca, maiorGanhoAoAceitar, materialGanho, posicaoSemContadores, uciParaSan,
 } from "./tatica.js";
+import { t } from "./idioma.js";
 
 export const VERSAO_ANALISE = 7;
 export const PROFUNDIDADE = 14;
 export const PROFUNDIDADE_DOS_SACRIFICIOS = 20;
 
 export const TIPOS = {
-  brilhante: { nome: "Brilhante", simbolo: "!!", cor: "#1baca6" },
-  grande: { nome: "Grande jogada", simbolo: "!", cor: "#5c8bb0" },
-  melhor: { nome: "Melhor", simbolo: "★", cor: "#81b64c" },
-  excelente: { nome: "Excelente", simbolo: "✓", cor: "#81b64c" },
-  boa: { nome: "Boa", simbolo: "●", cor: "#95b776" },
-  livro: { nome: "Teoria", simbolo: "≡", cor: "#d5a47d" },
-  forcada: { nome: "Forçada", simbolo: "→", cor: "#8b8987" },
-  imprecisao: { nome: "Imprecisão", simbolo: "?!", cor: "#f7c631", letraEscura: true },
-  erro: { nome: "Erro", simbolo: "?", cor: "#ffa459", letraEscura: true },
-  falhada: { nome: "Oportunidade perdida", simbolo: "✕", cor: "#ff7769" },
-  grave: { nome: "Erro grave", simbolo: "??", cor: "#fa412d" },
+  brilhante: { nome: t`Brilhante`, simbolo: "!!", cor: "#1baca6" },
+  grande: { nome: t`Grande jogada`, simbolo: "!", cor: "#5c8bb0" },
+  melhor: { nome: t`Melhor`, simbolo: "★", cor: "#81b64c" },
+  excelente: { nome: t`Excelente`, simbolo: "✓", cor: "#81b64c" },
+  boa: { nome: t`Boa`, simbolo: "●", cor: "#95b776" },
+  livro: { nome: t`Teoria`, simbolo: "≡", cor: "#d5a47d" },
+  forcada: { nome: t`Forçada`, simbolo: "→", cor: "#8b8987" },
+  imprecisao: { nome: t`Imprecisão`, simbolo: "?!", cor: "#f7c631", letraEscura: true },
+  erro: { nome: t`Erro`, simbolo: "?", cor: "#ffa459", letraEscura: true },
+  falhada: { nome: t`Oportunidade perdida`, simbolo: "✕", cor: "#ff7769" },
+  grave: { nome: t`Erro grave`, simbolo: "??", cor: "#fa412d" },
 };
 export const TIPOS_DE_ERRO = ["erro", "falhada", "grave"];
 
 export const MOTIVOS = {
-  mate_permitido: "Deixaste dar mate",
-  mate_falhado: "Falhaste um mate",
-  peca_sem_defesa: "Deixaste uma peça ao ataque",
-  tatica_sofrida: "Não viste uma tática do adversário",
-  ganho_falhado: "Não viste que ganhavas material",
-  peao_perdido: "Perdeste um peão",
-  posicional: "Pioraste a posição sem perder material",
+  mate_permitido: t`Deixaste dar mate`,
+  mate_falhado: t`Falhaste um mate`,
+  peca_sem_defesa: t`Deixaste uma peça ao ataque`,
+  tatica_sofrida: t`Não viste uma tática do adversário`,
+  ganho_falhado: t`Não viste que ganhavas material`,
+  peao_perdido: t`Perdeste um peão`,
+  posicional: t`Pioraste a posição sem perder material`,
 };
 export const MOTIVOS_DE_OUTROS = {
-  mate_permitido: "Deixou dar mate",
-  mate_falhado: "Falhou um mate",
-  peca_sem_defesa: "Deixou uma peça ao ataque",
-  tatica_sofrida: "Não viu uma tática do adversário",
-  ganho_falhado: "Não viu que ganhava material",
-  peao_perdido: "Perdeu um peão",
-  posicional: "Piorou a posição sem perder material",
+  mate_permitido: t`Deixou dar mate`,
+  mate_falhado: t`Falhou um mate`,
+  peca_sem_defesa: t`Deixou uma peça ao ataque`,
+  tatica_sofrida: t`Não viu uma tática do adversário`,
+  ganho_falhado: t`Não viu que ganhava material`,
+  peao_perdido: t`Perdeu um peão`,
+  posicional: t`Piorou a posição sem perder material`,
 };
 
 // Pontos percentuais de probabilidade de vitória que se perdem com a jogada.

@@ -1,5 +1,6 @@
 // Junta as análises de várias partidas para encontrar o que se repete.
 import { TIPOS_DE_ERRO, MOTIVOS } from "./analise.js";
+import { t } from "./idioma.js";
 
 export const DIAS_ATE_REPETIR = [1, 3, 7, 16, 35];
 const VANTAGEM_MINIMA_PARA_TREINO = 8;
@@ -23,11 +24,11 @@ const DESCONTO_MAXIMO = 40;
 
 // Os erros posicionais ficam de fora: sem material em jogo, a explicação não chega para aprender.
 export const TEMAS = {
-  pecas: { nome: "Peças ao ataque", motivos: ["peca_sem_defesa"] },
-  taticas: { nome: "Táticas do adversário", motivos: ["tatica_sofrida"] },
-  ganhos: { nome: "Material por ganhar", motivos: ["ganho_falhado"] },
-  mates: { nome: "Mates", motivos: ["mate_falhado", "mate_permitido"] },
-  peoes: { nome: "Peões perdidos", motivos: ["peao_perdido"] },
+  pecas: { nome: t`Peças ao ataque`, motivos: ["peca_sem_defesa"] },
+  taticas: { nome: t`Táticas do adversário`, motivos: ["tatica_sofrida"] },
+  ganhos: { nome: t`Material por ganhar`, motivos: ["ganho_falhado"] },
+  mates: { nome: t`Mates`, motivos: ["mate_falhado", "mate_permitido"] },
+  peoes: { nome: t`Peões perdidos`, motivos: ["peao_perdido"] },
 };
 
 export function letraDaCor(cor) {
@@ -53,7 +54,7 @@ function errosPorCem(jogadas) {
 function agruparAberturas(partidas) {
   const grupos = new Map();
   for (const partida of partidas) {
-    const nomeCompleto = partida.analise.abertura.nome || "Sem nome";
+    const nomeCompleto = partida.analise.abertura.nome || t`Sem nome`;
     const familia = nomeCompleto.split(":")[0];
     const chave = `${familia}|${partida.cor_minha}`;
     if (!grupos.has(chave)) {
@@ -135,12 +136,12 @@ export function listarProblemas(partidas) {
 export function objetivoDoProblema(vantagemAntes) {
   const minimo = Math.max(vantagemAntes - QUEDA_ACEITE, vantagemAntes * PARTE_A_MANTER_EM_DESVANTAGEM);
   if (vantagemAntes >= VANTAGEM_CLARA) {
-    return { minimo, texto: "Estás melhor: não deixes fugir a vantagem." };
+    return { minimo, texto: t`Estás melhor: não deixes fugir a vantagem.` };
   }
   if (vantagemAntes >= DESVANTAGEM_CLARA) {
-    return { minimo, texto: "Está equilibrado: não fiques pior." };
+    return { minimo, texto: t`Está equilibrado: não fiques pior.` };
   }
-  return { minimo, texto: "Estás pior: aguenta sem perder mais." };
+  return { minimo, texto: t`Estás pior: aguenta sem perder mais.` };
 }
 
 // Conta por dias, e não por horas: o que se falhou à noite já aparece na manhã seguinte.

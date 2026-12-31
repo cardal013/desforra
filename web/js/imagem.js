@@ -1,6 +1,7 @@
 // Abre uma imagem escolhida, colada ou largada e tira de lá a posição.
 import { lerTabuleiro } from "./ler_tabuleiro.js";
 import { lerMoldes } from "./moldes.js";
+import { t } from "./idioma.js";
 
 const LADO_MAXIMO = 1400;
 
@@ -30,7 +31,7 @@ export async function lerImagem(ficheiro) {
   try {
     desenho = await createImageBitmap(ficheiro);
   } catch {
-    throw new Error("Não consegui abrir esse ficheiro como imagem.");
+    throw new Error(t`Não consegui abrir esse ficheiro como imagem.`);
   }
   const escala = Math.min(1, LADO_MAXIMO / Math.max(desenho.width, desenho.height));
   const tela = document.createElement("canvas");
@@ -43,7 +44,7 @@ export async function lerImagem(ficheiro) {
   pincel.drawImage(desenho, 0, 0, tela.width, tela.height);
   const lido = lerTabuleiro(pincel.getImageData(0, 0, tela.width, tela.height), await lerMoldes());
   if (lido === null) {
-    throw new Error("Não encontrei um tabuleiro inteiro nessa imagem. Recorta-a à volta do tabuleiro e tenta outra vez.");
+    throw new Error(t`Não encontrei um tabuleiro inteiro nessa imagem. Recorta-a à volta do tabuleiro e tenta outra vez.`);
   }
 
   const { x, y, casa } = lido.tabuleiro;

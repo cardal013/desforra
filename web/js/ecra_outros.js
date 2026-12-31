@@ -4,6 +4,7 @@ import { ICONE_LUPA, cartaoPartida, variacoesDeRating } from "./ecra_partidas.js
 import { ecraPosicao, abrirPosicao } from "./ecra_posicao.js";
 import { lerImagem, ouvirImagens } from "./imagem.js";
 import { loja, encontrarPartida, procurarDeOutro } from "./loja.js";
+import { t } from "./idioma.js";
 
 const PARTIDAS_POR_PAGINA = 60;
 const MAXIMO_DE_NOMES = 8;
@@ -33,12 +34,12 @@ export function ecraOutros(raiz, parte) {
   if (parte === "posicao") {
     return ecraPosicao(raiz);
   }
-  const campo = criar("input", { type: "search", required: true, placeholder: "Nome no chess.com", "aria-label": "Nome no chess.com", maxlength: 40, spellcheck: "false", autocomplete: "off", value: procura?.nome ?? "" });
-  const botaoProcurar = criar("button", { class: "principal" }, "Procurar");
+  const campo = criar("input", { type: "search", required: true, placeholder: t`Nome no chess.com`, "aria-label": t`Nome no chess.com`, maxlength: 40, spellcheck: "false", autocomplete: "off", value: procura?.nome ?? "" });
+  const botaoProcurar = criar("button", { class: "principal" }, t`Procurar`);
   const escolherFicheiro = criar("input", { type: "file", accept: "image/*", hidden: true, onchange: () => abrirImagem(escolherFicheiro.files[0]) });
-  const botaoImagem = criar("button", { onclick: () => escolherFicheiro.click() }, "Abrir imagem");
+  const botaoImagem = criar("button", { onclick: () => escolherFicheiro.click() }, t`Abrir imagem`);
   const zonaImagem = criar("div", { class: "fila zona-imagem" }, botaoImagem, escolherFicheiro,
-    criar("span", { class: "fraco" }, "Tens a imagem de um tabuleiro? Abre-a, cola-a com Ctrl+V ou larga-a aqui, e analisa essa posição."));
+    criar("span", { class: "fraco" }, t`Tens a imagem de um tabuleiro? Abre-a, cola-a com Ctrl+V ou larga-a aqui, e analisa essa posição.`));
   const recentes = criar("div", { class: "fila filtros" });
   const barra = criar("div", { class: "fila filtros" });
   const lista = criar("div", { class: "lista" });
@@ -47,7 +48,7 @@ export function ecraOutros(raiz, parte) {
     evento?.preventDefault();
     const escrito = campo.value.trim();
     botaoProcurar.disabled = true;
-    botaoProcurar.textContent = "A procurar…";
+    botaoProcurar.textContent = t`A procurar…`;
     try {
       const { identificadores, antesDe, haMais } = await procurarDeOutro(escrito);
       const nome = nomeComoNoSite(identificadores, escrito);
@@ -59,7 +60,7 @@ export function ecraOutros(raiz, parte) {
       avisar(erro.message, true);
     }
     botaoProcurar.disabled = false;
-    botaoProcurar.textContent = "Procurar";
+    botaoProcurar.textContent = t`Procurar`;
   }
 
   // As mais antigas vêm sozinhas ao chegar ao fim da lista. Depois de um erro, só ao carregar no botão.
@@ -75,14 +76,14 @@ export function ecraOutros(raiz, parte) {
     fimDaLista.disconnect();
     if (atual.identificadores.length <= atual.limite) {
       botao.disabled = true;
-      botao.textContent = "A ir buscar…";
+      botao.textContent = t`A ir buscar…`;
       try {
         const { identificadores, antesDe, haMais } = await procurarDeOutro(atual.nome, atual.antesDe);
         Object.assign(atual, { antesDe, haMais, identificadores: [...atual.identificadores, ...identificadores] });
       } catch (erro) {
         avisar(erro.message, true);
         botao.disabled = false;
-        botao.textContent = "Tentar outra vez";
+        botao.textContent = t`Tentar outra vez`;
         return;
       }
     }
@@ -95,7 +96,7 @@ export function ecraOutros(raiz, parte) {
       return;
     }
     botaoImagem.disabled = true;
-    botaoImagem.textContent = "A ler a imagem…";
+    botaoImagem.textContent = t`A ler a imagem…`;
     await new Promise((resolver) => setTimeout(resolver, 30));
     try {
       abrirPosicao(await lerImagem(ficheiro));
@@ -105,7 +106,7 @@ export function ecraOutros(raiz, parte) {
     }
     escolherFicheiro.value = "";
     botaoImagem.disabled = false;
-    botaoImagem.textContent = "Abrir imagem";
+    botaoImagem.textContent = t`Abrir imagem`;
   }
 
   function desenharRecentes() {
@@ -118,7 +119,7 @@ export function ecraOutros(raiz, parte) {
     desenharRecentes();
     if (procura === null) {
       barra.replaceChildren();
-      lista.replaceChildren(criar("div", { class: "vazio" }, "Escreve o nome de alguém para veres as partidas. Só é analisada a que abrires."));
+      lista.replaceChildren(criar("div", { class: "vazio" }, t`Escreve o nome de alguém para veres as partidas. Só é analisada a que abrires.`));
       return;
     }
     fimDaLista.disconnect();
@@ -128,22 +129,22 @@ export function ecraOutros(raiz, parte) {
     barra.replaceChildren();
     if (partidas.length > 0) {
       barra.append(
-        criar("button", { class: "principal", onclick: () => { location.hash = `#analise/${partidas[0].id}`; } }, `Ver a última de ${procura.nome}`),
-        criar("span", { class: "fraco" }, `${partidas.length} ${partidas.length === 1 ? "partida" : "partidas"}${procura.haMais ? ", e há mais antigas" : ""}`));
+        criar("button", { class: "principal", onclick: () => { location.hash = `#analise/${partidas[0].id}`; } }, t`Ver a última de ${procura.nome}`),
+        criar("span", { class: "fraco" }, `${partidas.length === 1 ? t`1 partida` : t`${partidas.length} partidas`}${procura.haMais ? t`, e há mais antigas` : ""}`));
     }
     lista.replaceChildren(...visiveis.map((partida) => cartaoPartida(partida, variacoes.get(partida.id))));
     if (partidas.length === 0) {
-      lista.append(criar("div", { class: "vazio" }, `Não encontrei partidas recentes de ${procura.nome}.`));
+      lista.append(criar("div", { class: "vazio" }, t`Não encontrei partidas recentes de ${procura.nome}.`));
     }
     if (partidas.length > visiveis.length || procura.haMais) {
-      const botaoMais = criar("button", { onclick: () => mostrarMais(botaoMais) }, "Mostrar mais antigas");
+      const botaoMais = criar("button", { onclick: () => mostrarMais(botaoMais) }, t`Mostrar mais antigas`);
       lista.append(botaoMais);
       fimDaLista.observe(botaoMais);
     }
   }
 
   raiz.append(
-    criar("h1", {}, "Review Other Games"),
+    criar("h1", {}, t`Review Other Games`),
     criar("form", { class: "procura-outro", onsubmit: procurar },
       criar("label", { class: "lupa" }, icone(ICONE_LUPA), campo), botaoProcurar),
     zonaImagem, recentes, barra, lista);
