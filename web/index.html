@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Desforra</title>
+  <link rel="icon" href="icone.svg">
+  <link rel="stylesheet" href="lib/chessground.base.css">
+  <link rel="stylesheet" href="pecas/pecas.css">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <nav id="menu">
+    <a class="marca" href="#partidas"><img src="icone.svg" alt="" width="30" height="30"><span>Desforra</span></a>
+    <button id="ultima-partida" class="principal">Última partida</button>
+    <a href="#partidas">Partidas</a>
+    <a href="#resumo">Resumo do dia</a>
+    <a href="#outros">Review Other Games</a>
+    <a href="#jogar">Jogar sozinho</a>
+    <a href="#study">Study</a>
+    <a href="#correct">Correct yourself <span id="numero-puzzles" class="contador" hidden></span></a>
+    <a href="#padroes">Padrões</a>
+    <a href="#feedback">Feedback</a>
+    <a href="#definicoes">Definições</a>
+    <div class="fundo-menu">
+      <div id="estado-fila" hidden><span></span><progress max="1" value="0"></progress></div>
+      <button id="atualizar-app" class="principal" hidden>Atualizar a app</button>
+      <button id="sincronizar" hidden>Sincronizar</button>
+    </div>
+  </nav>
+  <main id="ecra"></main>
+  <div id="avisos" role="status" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

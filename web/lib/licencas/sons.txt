@@ -1,0 +1,4 @@
+Toques cortados de "Board game taps and clatter", de taure, em domínio público (CC0 1.0):
+https://freesound.org/people/taure/sounds/569788/
+O timbre e a duração foram ajustados para se parecerem com os do chess.com. Não têm áudio do chess.com.
+O `brilhante.wav` é gerado por `ferramentas/gerar_som_brilhante.py`.

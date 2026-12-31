@@ -1,0 +1,15 @@
+// O contorno das peças do chess.com em 28 por 28 pontos, 7 algarismos hexadecimais por linha. Só serve para as reconhecer numa imagem.
+export const SILHUETAS_DO_CHESSCOM = [
+  { tipo: "p", altura: 0.71875, pontos: "000f000003f800007fe00007fe0000ffe0000fff0000fff0000ffe0000ffe00007fe0000ffe0000fff0001fff0000fff0000fff00003fc00007fc00007fe0000ffe0001fff8003fffc007fffe007fffe01fffff01fffff01fffff81fffff81fffff8" },
+  { tipo: "p", altura: 0.703125, pontos: "000f000003fc00007fe0000fff0000fff0000fff0000fff0000fff0000fff00003fc0000fff0001fff8001fff8001fff8000fff00003fc00003fc00007fe0000fff0001fff8001fff8007fffe00fffff01fffff81fffff81fffff81fffff81fffff8" },
+  { tipo: "n", altura: 0.84375, pontos: "00000000038000007c000007f80000ffe0001fff0003fffc003fffe003fffe007ffff00fffff00fffff01fffff03ffbff83ffbff83fe7ff81f8fff8071fff0003fff0007fff000ffff000fffe003ffff807ffffc07ffffc07ffffc07ffffc07ffffc" },
+  { tipo: "n", altura: 0.84375, pontos: "00000000038000007c000007f80000ffe0001fff0003fffc003fffc007fffe007fffe00fffff01fffff01fffff03ffbff83ffbff83fe7ff81f8fff8071fff0003fff0007fff000ffff000fffe003ffff807ffff807ffffc07ffffc07ffffc07ffffc" },
+  { tipo: "b", altura: 0.859375, pontos: "0004000001f000001f800001f800001f000003e000007ec00007ce0000fdf0001fdf0001fdf8003f9f8003f9fc003f9fc003fffc003fffc003fffc003fffc003fff8001fff8001fff0001fff8007fffe00ffffe00fffff00fffff00fffff00fffff0" },
+  { tipo: "b", altura: 0.859375, pontos: "0006000000f000001f800001f800001f000001f000003e400007ee0000fcf0001fdf8001fdf8001fdfc003fdfc003fdfc003fffc003fffc003fffc003fffc001fffc001fff8000fff8000fff0007fffe007ffff00fffff00fffff00fffff00fffff0" },
+  { tipo: "r", altura: 0.78125, pontos: "000e00003dfbc00fdfbf00fdfbf00fffff007ffff007fffe007fffe003fffc003fffc001fff8001fff8001fff8001fff8001fff8001fff8001fff8001fffc003fffc003fffc003fffc007fffe00fffff01fffff81fffff81fffff81fffff81fffff8" },
+  { tipo: "r", altura: 0.78125, pontos: "000600003dfbc00fdfbf00fdfbf00ffffe00ffffe007fffe007fffe003fffc003fffc001fff8001fff8001fff8001fff8001fff8001fff8003fff8003fffc003fffc003fffc003fffc007fffe01fffff01fffff81fffff81fffff81fffff81fffff8" },
+  { tipo: "q", altura: 0.828125, pontos: "00f0f0001f9f8001f9f8001f9f8001f9f8030f0f0c7cf9f3efef9f7ffef9f7ffefff7f7efff7f7fffffe1fffff81fffff80fffff80fffff00fffff007fffe003fffc003fffc003fffc001fff8007fffe00fffff00fffff00fffff81fffff80fffff0" },
+  { tipo: "q", altura: 0.828125, pontos: "00f0f0001f9f8001f9f8001f9f8001f9f8030f8f0c7cf9f3efef9f7ffef9f7ffefff7ffefff7f7fffffe1fffffc1fffff81fffff80fffff00fffff007fffe003fffe003fffc003fffc001fff8007fffe00fffff00fffff01fffff81fffff80fffff8" },
+  { tipo: "k", altura: 0.859375, pontos: "000f800000f800003fe00007fe00007fe00007fe00003fe000fffff01fffff83fffffc3fffffe7fffffe7fffffe7fffffe7fffffe7fffffe3fffffc3fffffc1fffff80fffff007fffe003fffc007fffe00fffff00fffff00fffff00fffff00fffff0" },
+  { tipo: "k", altura: 0.859375, pontos: "000f800000f800003fe00007fe00007fe00007fe00007fe0007ffff01fffff83fffffc3fffffe7fffffe7fffffe7fffffe7fffffe7fffffe3fffffe3fffffc1fffff80fffff007fffe003fffc007fffe00fffff00fffff00fffff00fffff00fffff0" },
+];

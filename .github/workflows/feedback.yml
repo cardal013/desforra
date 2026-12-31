@@ -1,0 +1,32 @@
+# Copia cada feedback (issue) para um ficheiro em feedback/.
+name: Feedback
+on:
+  issues:
+    types: [opened, edited]
+permissions:
+  contents: write
+concurrency:
+  group: feedback
+jobs:
+  guardar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # O texto vem de qualquer pessoa: entra só por variáveis, nunca dentro do comando.
+      - name: Guardar em feedback/
+        env:
+          NUMERO: ${{ github.event.issue.number }}
+          TITULO: ${{ github.event.issue.title }}
+          TEXTO: ${{ github.event.issue.body }}
+          DATA: ${{ github.event.issue.created_at }}
+          LIGACAO: ${{ github.event.issue.html_url }}
+        run: |
+          ficheiro="feedback/$(printf '%04d' "$NUMERO").md"
+          printf '# %s\n\n%s · %s\n\n%s\n' "$TITULO" "${DATA%%T*}" "$LIGACAO" "$TEXTO" > "$ficheiro"
+          git add -- "$ficheiro"
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Feedback $NUMERO"
+          git pull -q --rebase
+          git push -q

@@ -1,0 +1,5 @@
+__pycache__/
+*.tmp
+# As partidas de cada pessoa ficam no computador dela.
+/dados/
+/local.json
