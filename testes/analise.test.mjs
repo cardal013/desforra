@@ -105,6 +105,18 @@ test("dar um bispo para ganhar a dama a quem o comer é brilhante", () => {
   assert.equal(construirAnalise({ pgn, controlo: "" }, avaliacoes, {}).jogadas[0].tipo, "brilhante");
 });
 
+test("dar um bispo por peões só é brilhante se for a única jogada boa e deixar em vantagem", () => {
+  const pgn = `[FEN "r6r/2pq1pk1/pp2b1p1/n1p1p3/2P1P3/PP1P3P/3BBPPK/1R1Q1R2 b - - 3 23"]\n[SetUp "1"]\n\n23... Bxh3 *`;
+  const tipo = (cp, segunda) => {
+    const antes = [{ cp, mate: null, pv: ["e6h3"] }, { cp: segunda, mate: null, pv: ["a5c6"] }];
+    const depois = [{ cp, mate: null, pv: ["f1h1"] }];
+    return construirAnalise({ pgn, controlo: "" }, [antes, depois], {}).jogadas[0].tipo;
+  };
+  assert.equal(tipo(-148, -23), "brilhante");
+  assert.equal(tipo(-148, -90), "melhor");
+  assert.notEqual(tipo(0, 140), "brilhante");
+});
+
 test("deixar o cavalo ao ataque para fazer a melhor jogada é brilhante, mas só se for a melhor", () => {
   const pgn = `[FEN "r2qkbnr/ppp1pppp/8/1N1p1b2/3P1B2/4PN2/PP2KPPP/n2Q1B1R b kq - 1 7"]\n[SetUp "1"]\n\n7... Rc8 *`;
   const linhas = [{ cp: -495, mate: null, pv: ["a8c8"] }, { cp: -348, mate: null, pv: ["e7e5"] }];

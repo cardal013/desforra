@@ -5,7 +5,7 @@ import {
 } from "./tatica.js";
 import { t } from "./idioma.js";
 
-export const VERSAO_ANALISE = 7;
+export const VERSAO_ANALISE = 8;
 export const PROFUNDIDADE = 14;
 export const PROFUNDIDADE_DOS_SACRIFICIOS = 20;
 
@@ -55,6 +55,8 @@ const PERDA_ADVERSARIO_PARA_OPORTUNIDADE = 15;
 const DIFERENCA_JOGADA_UNICA = PERDA_IMPRECISAO;
 const VITORIA_JA_DECIDIDA = 90;
 const VITORIA_MINIMA_DO_BRILHANTE = 40;
+// Dar uma peça por peões só para igualar não chega.
+const VITORIA_MINIMA_POR_PEOES = 55;
 const VITORIA_MINIMA_PARA_CONFIRMAR = 30;
 const MATERIAL_DE_UMA_PECA = 2;
 const JOGADAS_DA_TATICA = 6;
@@ -165,14 +167,20 @@ function recaptura(jogada, anterior) {
 }
 
 // Pôr a própria peça onde a podem comer, mesmo que quem a coma perca logo outra que vale mais.
-function ofereceAPropriaPeca(jogada) {
+function materialOferecido(jogada) {
   if (jogada.piece === "p" || jogada.piece === "k") {
-    return false;
+    return 0;
   }
   const ganhoMeu = jogada.captured ? VALOR_PECA[jogada.captured] : 0;
   const perdeAgora = ganhoDaTroca(jogada.after, jogada.to);
   const jaPerdia = ganhoDaTroca(posicaoComVezDoAdversario(jogada.before), jogada.from);
-  return perdeAgora > jaPerdia && perdeAgora - ganhoMeu >= MATERIAL_DE_UMA_PECA;
+  return perdeAgora > jaPerdia ? perdeAgora - ganhoMeu : 0;
+}
+
+// Uma peça por dois peões é pouco material: só tem mérito quando é a única jogada boa e deixa em vantagem.
+function daPecaPorPeoes(jogada) {
+  const comePeca = Boolean(jogada.captured) && jogada.captured !== "p";
+  return !comePeca && materialOferecido(jogada) >= MATERIAL_DE_UM_PEAO;
 }
 
 // Em vez de salvar uma peça que já estava ao ataque, jogar outra coisa.
@@ -189,7 +197,7 @@ function eSacrificio(jogada, anterior) {
   if (eTrocaDePecas) {
     return false;
   }
-  if (ofereceAPropriaPeca(jogada)) {
+  if (materialOferecido(jogada) >= MATERIAL_DE_UMA_PECA) {
     return true;
   }
   const ganhoDoAdversario = maiorGanhoAoAceitar(jogada.after);
@@ -247,11 +255,13 @@ function etiquetaDaJogada(dados) {
   if (perda < PERDA_DE_UM_SACRIFICIO && linhasAntes.length > 1 && !eRespostaObvia(jogada)) {
     const segundaOpcao = vitoriaDe(jogada.color, linhasAntes[1]);
     const aindaHaviaLuta = segundaOpcao < VITORIA_JA_DECIDIDA;
-    const deuMaterial = eSacrificio(jogada, anterior) || (eAMelhor && antes - segundaOpcao >= VANTAGEM_SOBRE_A_SEGUNDA && deixaPecaAoAtaque(jogada));
+    const eraAUnica = antes - segundaOpcao >= DIFERENCA_JOGADA_UNICA;
+    const deuMaterial = eSacrificio(jogada, anterior)
+      || (eAMelhor && antes - segundaOpcao >= VANTAGEM_SOBRE_A_SEGUNDA && deixaPecaAoAtaque(jogada))
+      || (eAMelhor && eraAUnica && depois >= VITORIA_MINIMA_POR_PEOES && daPecaPorPeoes(jogada));
     if (aindaHaviaLuta && depois >= VITORIA_MINIMA_DO_BRILHANTE && deuMaterial) {
       return "brilhante";
     }
-    const eraAUnica = antes - segundaOpcao >= DIFERENCA_JOGADA_UNICA;
     const capturaObvia = Boolean(jogada.captured)
       && ganhoDaTroca(jogada.before, jogada.to) >= MATERIAL_DE_UMA_PECA;
     if (eBoaEscolha && eraAUnica && !recaptura(jogada, anterior) && !capturaObvia) {
@@ -376,7 +386,10 @@ export function posicoesComSacrificio(jogadas, avaliacoes) {
     const antes = vitoriaDe(jogada.color, avaliacoes[i][0]);
     const depois = vitoriaDe(jogada.color, avaliacoes[i + 1][0]);
     const podeSerBoa = antes - depois < PERDA_IMPRECISAO && depois >= VITORIA_MINIMA_PARA_CONFIRMAR;
-    if (podeSerBoa && !eRespostaObvia(jogada) && (eSacrificio(jogada, jogadas[i - 1]) || deixaPecaAoAtaque(jogada))) {
+    if (!podeSerBoa || eRespostaObvia(jogada)) {
+      return;
+    }
+    if (eSacrificio(jogada, jogadas[i - 1]) || deixaPecaAoAtaque(jogada) || daPecaPorPeoes(jogada)) {
       indices.add(i);
       indices.add(i + 1);
     }
