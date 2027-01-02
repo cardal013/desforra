@@ -67,16 +67,6 @@ test("a repetição afasta-se quando acerto e volta ao início quando falho", ()
   assert.deepEqual(progressoSeguinte(segunda, false, 0), { nivel: 0, visto_em: 0, proxima_em: dia, dias: [diaDe(0)] });
 });
 
-test("dar um cavalo e recuperar quase todo o material não chega a ser brilhante", () => {
-  const pgn = `[FEN "2kr2nr/ppp2ppp/1bn1q3/4P3/1P1P1P2/2P3P1/P6P/RNBQKB1R b KQ - 0 11"]\n[SetUp "1"]\n\n11... Nxd4 *`;
-  const avaliacoes = [
-    [{ cp: 12, mate: null, pv: ["c6d4"] }, { cp: 140, mate: null, pv: ["g8e7"] }],
-    [{ cp: 25, mate: null, pv: ["f1g2"] }],
-  ];
-  const analise = construirAnalise({ pgn, controlo: "" }, avaliacoes, {});
-  assert.notEqual(analise.jogadas[0].tipo, "brilhante");
-});
-
 test("deixar um cavalo ao ataque enquanto se ataca a dama não é brilhante", () => {
   const pgn = `[FEN "r1bqkb1r/pppp1ppp/2n4n/4p2Q/2BPP3/8/PPP2PPP/RNB1K1NR b KQkq - 0 4"]\n[SetUp "1"]\n\n4... g6 *`;
   const avaliacoes = [
@@ -87,13 +77,31 @@ test("deixar um cavalo ao ataque enquanto se ataca a dama não é brilhante", ()
   assert.equal(analise.jogadas[0].tipo, "grande");
 });
 
-test("fugir com uma peça para outra casa onde a podem comer não é brilhante", () => {
-  const pgn = `[FEN "r1r3k1/1pp3p1/p1n1qb1p/1N2p3/2P5/3P1N2/PP3PPP/R2QR1K1 w - - 0 20"]\n[SetUp "1"]\n\n20. Nbd4 *`;
-  const avaliacoes = [
-    [{ cp: 18, mate: null, pv: ["b5c3"] }, { cp: 2, mate: null, pv: ["b5d4"] }],
-    [{ cp: -7, mate: null, pv: ["c6d4"] }],
-  ];
-  assert.notEqual(construirAnalise({ pgn, controlo: "" }, avaliacoes, {}).jogadas[0].tipo, "brilhante");
+// Partidas em que o chess.com deu uma brilhante.
+const BRILHANTES_DO_CHESS_COM = [
+  ["dar um bispo por peões", "r6r/2pq1pk1/pp2b1p1/n1p1p3/2P1P3/PP1P3P/3BBPPK/1R1Q1R2 b - - 3 23", "23... Bxh3", "e6h3", [-148, -23], -145],
+  ["dar um cavalo por peões", "2kr2nr/ppp2ppp/1bn1q3/4P3/1P1P1P2/2P3P1/P6P/RNBQKB1R b KQ - 0 11", "11... Nxd4", "c6d4", [46, 77], 31],
+  ["fugir para uma casa onde a peça também se perde", "r1r3k1/1pp3p1/p1npqb1p/1N2p3/2P5/3P1N2/PP3PPP/R2QR1K1 w - - 0 20", "20. Nbd4", "b5c3", [12, -7], 5],
+  ["comer um peão com o bispo ao ataque", "1k1r1r2/ppp3p1/4B2p/4p1q1/3bP3/2PP4/PP3P1P/R2Q1R1K b - - 0 16", "16... Rxf2", "d4f2", [-149, -123], -142],
+];
+for (const [nome, fen, lance, melhor, [primeira, segunda], depois] of BRILHANTES_DO_CHESS_COM) {
+  test(`${nome} é brilhante: ${lance}`, () => {
+    const pgn = `[FEN "${fen}"]\n[SetUp "1"]\n\n${lance} *`;
+    const avaliacoes = [
+      [{ cp: primeira, mate: null, pv: [melhor] }, { cp: segunda, mate: null, pv: ["a1a1"] }],
+      [{ cp: depois, mate: null, pv: [] }],
+    ];
+    assert.deepEqual(posicoesComSacrificio(posicoesDaPartida(pgn).jogadas, avaliacoes), [0, 1]);
+    assert.equal(construirAnalise({ pgn, controlo: "" }, avaliacoes, {}).jogadas[0].tipo, "brilhante");
+  });
+}
+
+test("com o jogo ganho, dar a dama só é brilhante se levar a mate", () => {
+  const pgn = `[FEN "7r/4kp2/1r1p1q1p/8/8/K7/P1P2PPP/R3R3 b - - 5 27"]\n[SetUp "1"]\n\n27... Qe6 *`;
+  const antes = [{ cp: null, mate: -3, pv: ["e7d7"] }, { cp: null, mate: -3, pv: ["f6e6"] }];
+  const tipo = (depois) => construirAnalise({ pgn, controlo: "" }, [antes, [{ pv: ["e1e6"], ...depois }]], {}).jogadas[0].tipo;
+  assert.equal(tipo({ cp: null, mate: -2 }), "brilhante");
+  assert.notEqual(tipo({ cp: -1500, mate: null }), "brilhante");
 });
 
 test("dar um bispo para ganhar a dama a quem o comer é brilhante", () => {
@@ -103,18 +111,6 @@ test("dar um bispo para ganhar a dama a quem o comer é brilhante", () => {
     [{ cp: -575, mate: null, pv: ["g1f2"] }],
   ];
   assert.equal(construirAnalise({ pgn, controlo: "" }, avaliacoes, {}).jogadas[0].tipo, "brilhante");
-});
-
-test("dar um bispo por peões só é brilhante se for a única jogada boa e deixar em vantagem", () => {
-  const pgn = `[FEN "r6r/2pq1pk1/pp2b1p1/n1p1p3/2P1P3/PP1P3P/3BBPPK/1R1Q1R2 b - - 3 23"]\n[SetUp "1"]\n\n23... Bxh3 *`;
-  const tipo = (cp, segunda) => {
-    const antes = [{ cp, mate: null, pv: ["e6h3"] }, { cp: segunda, mate: null, pv: ["a5c6"] }];
-    const depois = [{ cp, mate: null, pv: ["f1h1"] }];
-    return construirAnalise({ pgn, controlo: "" }, [antes, depois], {}).jogadas[0].tipo;
-  };
-  assert.equal(tipo(-148, -23), "brilhante");
-  assert.equal(tipo(-148, -90), "melhor");
-  assert.notEqual(tipo(0, 140), "brilhante");
 });
 
 test("deixar o cavalo ao ataque para fazer a melhor jogada é brilhante, mas só se for a melhor", () => {

@@ -5,7 +5,7 @@ import {
 } from "./tatica.js";
 import { t } from "./idioma.js";
 
-export const VERSAO_ANALISE = 8;
+export const VERSAO_ANALISE = 9;
 export const PROFUNDIDADE = 14;
 export const PROFUNDIDADE_DOS_SACRIFICIOS = 20;
 
@@ -55,8 +55,6 @@ const PERDA_ADVERSARIO_PARA_OPORTUNIDADE = 15;
 const DIFERENCA_JOGADA_UNICA = PERDA_IMPRECISAO;
 const VITORIA_JA_DECIDIDA = 90;
 const VITORIA_MINIMA_DO_BRILHANTE = 40;
-// Dar uma peça por peões só para igualar não chega.
-const VITORIA_MINIMA_POR_PEOES = 55;
 const VITORIA_MINIMA_PARA_CONFIRMAR = 30;
 const MATERIAL_DE_UMA_PECA = 2;
 const JOGADAS_DA_TATICA = 6;
@@ -166,6 +164,11 @@ function recaptura(jogada, anterior) {
   return Boolean(jogada.captured && anterior && anterior.captured && anterior.to === jogada.to);
 }
 
+// O que o adversário já podia ganhar antes da jogada. Em xeque não conta, porque a vez não pode mudar.
+function materialEmRisco(jogada, contar) {
+  return new Chess(jogada.before).isCheck() ? 0 : contar(posicaoComVezDoAdversario(jogada.before));
+}
+
 // Pôr a própria peça onde a podem comer, mesmo que quem a coma perca logo outra que vale mais.
 function materialOferecido(jogada) {
   if (jogada.piece === "p" || jogada.piece === "k") {
@@ -173,23 +176,27 @@ function materialOferecido(jogada) {
   }
   const ganhoMeu = jogada.captured ? VALOR_PECA[jogada.captured] : 0;
   const perdeAgora = ganhoDaTroca(jogada.after, jogada.to);
-  const jaPerdia = ganhoDaTroca(posicaoComVezDoAdversario(jogada.before), jogada.from);
+  const jaPerdia = materialEmRisco(jogada, (fen) => ganhoDaTroca(fen, jogada.from));
   return perdeAgora > jaPerdia ? perdeAgora - ganhoMeu : 0;
 }
 
-// Uma peça por dois peões é pouco material: só tem mérito quando é a única jogada boa e deixa em vantagem.
-function daPecaPorPeoes(jogada) {
-  const comePeca = Boolean(jogada.captured) && jogada.captured !== "p";
-  return !comePeca && materialOferecido(jogada) >= MATERIAL_DE_UM_PEAO;
+// Uma peça por dois peões também é um sacrifício.
+function ofereceAPropriaPeca(jogada) {
+  const minimo = jogada.captured === "p" ? MATERIAL_DE_UM_PEAO : MATERIAL_DE_UMA_PECA;
+  return materialOferecido(jogada) >= minimo;
+}
+
+function continuaAoAtaque(jogada, minimo) {
+  return materialEmRisco(jogada, maiorGanhoAoAceitar) >= minimo && maiorGanhoAoAceitar(jogada.after) >= minimo;
 }
 
 // Em vez de salvar uma peça que já estava ao ataque, jogar outra coisa.
 function deixaPecaAoAtaque(jogada) {
-  if (jogada.captured) {
-    return false;
-  }
-  const jaEstavaAoAtaque = maiorGanhoAoAceitar(posicaoComVezDoAdversario(jogada.before)) >= MATERIAL_DEIXADO_AO_ATAQUE;
-  return jaEstavaAoAtaque && maiorGanhoAoAceitar(jogada.after) >= MATERIAL_DEIXADO_AO_ATAQUE;
+  return !jogada.captured && continuaAoAtaque(jogada, MATERIAL_DEIXADO_AO_ATAQUE);
+}
+
+function comePeaoComPecaAoAtaque(jogada) {
+  return jogada.captured === "p" && jogada.piece !== "p" && jogada.piece !== "k" && continuaAoAtaque(jogada, MATERIAL_DE_UMA_PECA);
 }
 
 function eSacrificio(jogada, anterior) {
@@ -197,11 +204,11 @@ function eSacrificio(jogada, anterior) {
   if (eTrocaDePecas) {
     return false;
   }
-  if (materialOferecido(jogada) >= MATERIAL_DE_UMA_PECA) {
+  if (ofereceAPropriaPeca(jogada) || comePeaoComPecaAoAtaque(jogada)) {
     return true;
   }
   const ganhoDoAdversario = maiorGanhoAoAceitar(jogada.after);
-  const jaEstavaPendurado = maiorGanhoAoAceitar(posicaoComVezDoAdversario(jogada.before));
+  const jaEstavaPendurado = materialEmRisco(jogada, maiorGanhoAoAceitar);
   if (ganhoDoAdversario <= jaEstavaPendurado) {
     return false;
   }
@@ -209,10 +216,15 @@ function eSacrificio(jogada, anterior) {
   return ganhoDoAdversario - ganhoMeu >= MATERIAL_DE_UM_SACRIFICIO;
 }
 
-// Dar mate, fugir a um xeque ou retirar uma peça atacada são respostas óbvias, por melhores que sejam.
+// Dar mate, fugir a um xeque ou retirar uma peça atacada são respostas óbvias, a não ser que se dê uma peça para isso.
 function eRespostaObvia(jogada) {
-  const eMate = jogada.san.endsWith("#");
-  if (eMate || new Chess(jogada.before).isCheck()) {
+  if (jogada.san.endsWith("#")) {
+    return true;
+  }
+  if (ofereceAPropriaPeca(jogada)) {
+    return false;
+  }
+  if (new Chess(jogada.before).isCheck()) {
     return true;
   }
   const pecaEstavaAtacada = ganhoDaTroca(posicaoComVezDoAdversario(jogada.before), jogada.from) >= MATERIAL_DE_UMA_PECA;
@@ -242,7 +254,7 @@ export function avaliarExperiencia(uci, cor, linhasAntes, linhasDepois) {
 }
 
 function etiquetaDaJogada(dados) {
-  const { jogada, anterior, linhasAntes, perda, antes, depois, perdaAnterior, estaNoLivro, numeroOpcoes } = dados;
+  const { jogada, anterior, linhasAntes, linhasDepois, perda, antes, depois, perdaAnterior, estaNoLivro, numeroOpcoes } = dados;
   if (estaNoLivro) {
     return "livro";
   }
@@ -254,12 +266,12 @@ function etiquetaDaJogada(dados) {
   const eAMelhor = linhasAntes[0].pv[0] === jogada.lan;
   if (perda < PERDA_DE_UM_SACRIFICIO && linhasAntes.length > 1 && !eRespostaObvia(jogada)) {
     const segundaOpcao = vitoriaDe(jogada.color, linhasAntes[1]);
-    const aindaHaviaLuta = segundaOpcao < VITORIA_JA_DECIDIDA;
+    const daADamaParaMate = jogada.piece === "q" && ofereceAPropriaPeca(jogada) && Boolean(linhasDepois[0].mate);
+    const temMerito = segundaOpcao < VITORIA_JA_DECIDIDA || daADamaParaMate;
     const eraAUnica = antes - segundaOpcao >= DIFERENCA_JOGADA_UNICA;
     const deuMaterial = eSacrificio(jogada, anterior)
-      || (eAMelhor && antes - segundaOpcao >= VANTAGEM_SOBRE_A_SEGUNDA && deixaPecaAoAtaque(jogada))
-      || (eAMelhor && eraAUnica && depois >= VITORIA_MINIMA_POR_PEOES && daPecaPorPeoes(jogada));
-    if (aindaHaviaLuta && depois >= VITORIA_MINIMA_DO_BRILHANTE && deuMaterial) {
+      || (eAMelhor && antes - segundaOpcao >= VANTAGEM_SOBRE_A_SEGUNDA && deixaPecaAoAtaque(jogada));
+    if (temMerito && depois >= VITORIA_MINIMA_DO_BRILHANTE && deuMaterial) {
       return "brilhante";
     }
     const capturaObvia = Boolean(jogada.captured)
@@ -389,7 +401,7 @@ export function posicoesComSacrificio(jogadas, avaliacoes) {
     if (!podeSerBoa || eRespostaObvia(jogada)) {
       return;
     }
-    if (eSacrificio(jogada, jogadas[i - 1]) || deixaPecaAoAtaque(jogada) || daPecaPorPeoes(jogada)) {
+    if (eSacrificio(jogada, jogadas[i - 1]) || deixaPecaAoAtaque(jogada)) {
       indices.add(i);
       indices.add(i + 1);
     }
@@ -415,7 +427,7 @@ export function construirAnalise(partida, avaliacoes, livro) {
     const perda = eAMelhor ? 0 : Math.max(0, antes - depois);
 
     const tipo = etiquetaDaJogada({
-      jogada, linhasAntes, perda, antes, depois,
+      jogada, linhasAntes, linhasDepois: avaliacoes[i + 1], perda, antes, depois,
       anterior: i > 0 ? jogadas[i - 1] : null,
       perdaAnterior: i > 0 ? resultado[i - 1].perda : 0,
       estaNoLivro: i + 1 <= ultimaNoLivro,
