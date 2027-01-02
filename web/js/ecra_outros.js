@@ -2,7 +2,7 @@
 import { criar, avisar, icone } from "./dom.js";
 import { ICONE_LUPA, cartaoPartida, variacoesDeRating } from "./ecra_partidas.js";
 import { ecraPosicao, abrirPosicao } from "./ecra_posicao.js";
-import { lerImagem, ouvirImagens } from "./imagem.js";
+import { imagemCopiada, lerImagem, ouvirImagens } from "./imagem.js";
 import { loja, encontrarPartida, procurarDeOutro } from "./loja.js";
 import { t } from "./idioma.js";
 
@@ -38,8 +38,9 @@ export function ecraOutros(raiz, parte) {
   const botaoProcurar = criar("button", { class: "principal" }, t`Procurar`);
   const escolherFicheiro = criar("input", { type: "file", accept: "image/*", hidden: true, onchange: () => abrirImagem(escolherFicheiro.files[0]) });
   const botaoImagem = criar("button", { onclick: () => escolherFicheiro.click() }, t`Abrir imagem`);
-  const zonaImagem = criar("div", { class: "fila zona-imagem" }, botaoImagem, escolherFicheiro,
-    criar("span", { class: "fraco" }, t`Tens a imagem de um tabuleiro? Abre-a, cola-a com Ctrl+V ou larga-a aqui, e analisa essa posição.`));
+  const botaoColar = criar("button", { class: "principal", onclick: colarImagem }, t`Colar imagem`);
+  const zonaImagem = criar("div", { class: "fila zona-imagem" }, botaoColar, botaoImagem, escolherFicheiro,
+    criar("span", { class: "fraco" }, t`Tira um print de um tabuleiro e cola-o aqui, com o botão ou com Ctrl+V. Não precisas de o guardar.`));
   const recentes = criar("div", { class: "fila filtros" });
   const barra = criar("div", { class: "fila filtros" });
   const lista = criar("div", { class: "lista" });
@@ -91,11 +92,20 @@ export function ecraOutros(raiz, parte) {
     desenhar();
   }
 
+  async function colarImagem() {
+    try {
+      await abrirImagem(await imagemCopiada());
+    } catch (erro) {
+      avisar(erro.message, true);
+    }
+  }
+
   async function abrirImagem(ficheiro) {
     if (ficheiro === undefined || botaoImagem.disabled) {
       return;
     }
     botaoImagem.disabled = true;
+    botaoColar.disabled = true;
     botaoImagem.textContent = t`A ler a imagem…`;
     await new Promise((resolver) => setTimeout(resolver, 30));
     try {
@@ -106,6 +116,7 @@ export function ecraOutros(raiz, parte) {
     }
     escolherFicheiro.value = "";
     botaoImagem.disabled = false;
+    botaoColar.disabled = false;
     botaoImagem.textContent = t`Abrir imagem`;
   }
 

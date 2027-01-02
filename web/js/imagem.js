@@ -26,6 +26,23 @@ export function ouvirImagens(aoReceber) {
   return () => Object.entries(ouvintes).forEach(([nome, ouvinte]) => document.removeEventListener(nome, ouvinte));
 }
 
+// A imagem que está na área de transferência, por exemplo um print acabado de tirar.
+export async function imagemCopiada() {
+  let copiados;
+  try {
+    copiados = await navigator.clipboard.read();
+  } catch {
+    throw new Error(t`O browser não deixou ler a área de transferência. Carrega em Ctrl+V para colar a imagem.`);
+  }
+  for (const copiado of copiados) {
+    const tipo = copiado.types.find((nome) => nome.startsWith("image/"));
+    if (tipo !== undefined) {
+      return copiado.getType(tipo);
+    }
+  }
+  throw new Error(t`Não há nenhuma imagem copiada. Tira um print e tenta outra vez.`);
+}
+
 export async function lerImagem(ficheiro) {
   let desenho;
   try {
