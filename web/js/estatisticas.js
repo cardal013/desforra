@@ -21,6 +21,10 @@ const MATE_MAIS_LONGO = 3;
 const BONUS_DE_ERRO_MEU = 20;
 const DESCONTO_POR_DIA = 1.5;
 const DESCONTO_MAXIMO = 40;
+const SEGUNDOS_ENTRE_PARTIDAS_SEGUIDAS = 3600;
+const PARTIDAS_MINIMAS_PARA_UM_HABITO = 20;
+const DIFERENCA_DE_UM_HABITO = 10;
+const PONTOS = { vitoria: 1, empate: 0.5, derrota: 0 };
 
 // Os erros posicionais ficam de fora: sem material em jogo, a explicação não chega para aprender.
 export const TEMAS = {
@@ -229,4 +233,31 @@ export function escolherSessao(problemas, agora, { tema = null, quantos = PUZZLE
   }
   const restantes = disponiveis.filter((problema) => !escolhidos.includes(problema));
   return [...escolhidos, ...restantes].slice(0, quantos);
+}
+
+function percentagemDePontos(partidas) {
+  const pontos = partidas.reduce((soma, partida) => soma + PONTOS[partida.resultado], 0);
+  return Math.round((100 * pontos) / partidas.length);
+}
+
+// Diz se jogas pior logo a seguir a uma vitória ou a uma derrota. Com poucas partidas ou pouca diferença não diz nada.
+export function habitoEntrePartidas(todas) {
+  const partidas = todas.filter((partida) => partida.resultado in PONTOS).sort((a, b) => a.data - b.data);
+  const seguintes = { vitoria: [], empate: [], derrota: [] };
+  for (let i = 1; i < partidas.length; i++) {
+    const anterior = partidas[i - 1];
+    if (partidas[i].data - anterior.data < SEGUNDOS_ENTRE_PARTIDAS_SEGUIDAS) {
+      seguintes[anterior.resultado].push(partidas[i]);
+    }
+  }
+  const { vitoria, derrota } = seguintes;
+  if (Math.min(vitoria.length, derrota.length) < PARTIDAS_MINIMAS_PARA_UM_HABITO) {
+    return null;
+  }
+  const depoisDeGanhar = percentagemDePontos(vitoria);
+  const depoisDePerder = percentagemDePontos(derrota);
+  if (Math.abs(depoisDeGanhar - depoisDePerder) < DIFERENCA_DE_UM_HABITO) {
+    return null;
+  }
+  return depoisDeGanhar < depoisDePerder ? { depoisDe: "vitoria", pontos: depoisDeGanhar } : { depoisDe: "derrota", pontos: depoisDePerder };
 }

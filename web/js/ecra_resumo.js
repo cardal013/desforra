@@ -55,7 +55,7 @@ function mosaico(nome, valor, detalhe = null) {
   return criar("div", { class: "painel" }, criar("span", { class: "fraco" }, nome), criar("strong", {}, valor), detalhe);
 }
 
-function adversarioDe(partida) {
+export function adversarioDe(partida) {
   return partida[partida.cor_minha === "brancas" ? "pretas" : "brancas"];
 }
 
@@ -115,7 +115,7 @@ function seccao(titulo, explicacao, linhas) {
     explicacao === null ? null : criar("p", { class: "fraco" }, explicacao), linhas);
 }
 
-function partidasDoResumo() {
+export function partidasDoResumo() {
   return partidasComRating(loja.partidas, variacoesDeRating(loja.partidas));
 }
 

@@ -1,8 +1,9 @@
 // Arranque, navegação entre ecrãs e botões do menu.
 import { avisar } from "./dom.js";
+import { ecraInicio } from "./ecra_inicio.js";
 import { loja, analisarEmFalta, carregarTudo, importarPartidas, pedir, quantasFaltam } from "./loja.js";
 import { prepararSom, somLigado } from "./som.js";
-import { ecraPartidas, textoPorChegar } from "./ecra_partidas.js";
+import { ecraPartidas } from "./ecra_partidas.js";
 import { ecraResumo } from "./ecra_resumo.js";
 import { ecraAnalise } from "./ecra_analise.js";
 import { contarPorFazer, ecraCorrect } from "./ecra_correct.js";
@@ -19,11 +20,11 @@ const MS_ENTRE_SINAIS_DE_VIDA = 30_000;
 const MS_ENTRE_PROCURAS = 60_000;
 const MS_MINIMOS_ENTRE_PROCURAS = 15_000;
 const MESES_A_PROCURAR = 2;
-const ECRAS = { partidas: ecraPartidas, resumo: ecraResumo, analise: ecraAnalise, outros: ecraOutros, jogar: ecraJogar, study: ecraStudy, correct: ecraCorrect, padroes: ecraPadroes, feedback: ecraFeedback, definicoes: ecraDefinicoes };
+const ECRAS = { inicio: ecraInicio, partidas: ecraPartidas, resumo: ecraResumo, analise: ecraAnalise, outros: ecraOutros, jogar: ecraJogar, study: ecraStudy, correct: ecraCorrect, padroes: ecraPadroes, feedback: ecraFeedback, definicoes: ecraDefinicoes };
 
 const zona = document.getElementById("ecra");
-const botaoUltima = document.getElementById("ultima-partida");
 const botaoSincronizar = document.getElementById("sincronizar");
+const textoSincronizar = botaoSincronizar.querySelector("span");
 let fecharEcra = () => {};
 let versaoAberta = null;
 let ultimaProcura = 0;
@@ -32,14 +33,33 @@ function semUtilizador() {
   return loja.definicoes.utilizador_chesscom === "" && loja.definicoes.utilizador_lichess === "";
 }
 
+// Uma partida aberta pertence à lista de onde veio.
+function ecraNoMenu(nomeEcra, identificador) {
+  if (nomeEcra !== "analise") {
+    return nomeEcra;
+  }
+  return loja.deOutros.has(identificador) ? "outros" : "partidas";
+}
+
 function navegar() {
   const [nome, ...parametros] = location.hash.slice(1).split("/");
-  const nomeEcra = nome in ECRAS ? nome : "partidas";
+  const nomeEcra = nome in ECRAS ? nome : "inicio";
   fecharEcra();
   zona.replaceChildren();
   fecharEcra = ECRAS[nomeEcra](zona, ...parametros);
+  const ativo = `#${ecraNoMenu(nomeEcra, parametros[0])}`;
   for (const ligacao of document.querySelectorAll("#menu a:not(.marca)")) {
-    ligacao.classList.toggle("ativo", ligacao.getAttribute("href") === `#${nomeEcra}`);
+    ligacao.classList.toggle("ativo", ligacao.getAttribute("href") === ativo);
+  }
+  if (nomeEcra === "inicio") {
+    procurarSozinha();
+  }
+}
+
+// Com o menu encolhido só se veem os ícones: o nome aparece ao passar o rato.
+function porNomesNosIcones() {
+  for (const opcao of document.querySelectorAll("#menu a, #menu button")) {
+    opcao.title = opcao.querySelector("span").textContent;
   }
 }
 
@@ -56,30 +76,6 @@ function mostrarNumeroPuzzles() {
   const quantos = contarPorFazer();
   contador.hidden = quantos === 0;
   contador.textContent = quantos;
-}
-
-async function abrirUltima() {
-  if (semUtilizador() && loja.partidas.length === 0) {
-    perguntarUtilizador();
-    return;
-  }
-  botaoUltima.disabled = true;
-  if (!semUtilizador()) {
-    try {
-      const { por_chegar: porChegar } = await importarPartidas(MESES_A_PROCURAR);
-      if (porChegar > 0) {
-        avisar(textoPorChegar(porChegar));
-      }
-    } catch (erro) {
-      avisar(erro.message, true);
-    }
-  }
-  if (loja.partidas.length === 0) {
-    avisar(t`Não encontrei partidas tuas neste mês. Carrega em "Atualizar", nas Partidas.`);
-  } else {
-    location.hash = `#analise/${loja.partidas[0].id}`;
-  }
-  botaoUltima.disabled = false;
 }
 
 // Os erros não aparecem aqui: ao carregar em "Atualizar" são mostrados.
@@ -101,7 +97,7 @@ async function procurarSozinha() {
 
 async function sincronizar() {
   botaoSincronizar.disabled = true;
-  botaoSincronizar.textContent = t`A sincronizar…`;
+  textoSincronizar.textContent = t`A sincronizar…`;
   try {
     await pedir("POST", "/api/sincronizar", {});
     await carregarTudo();
@@ -110,7 +106,7 @@ async function sincronizar() {
     avisar(erro.message, true);
   }
   botaoSincronizar.disabled = false;
-  botaoSincronizar.textContent = t`Sincronizar`;
+  textoSincronizar.textContent = t`Sincronizar`;
 }
 
 async function darSinalDeVida() {
@@ -152,8 +148,8 @@ async function arrancar() {
   loja.eventos.addEventListener("avanco", mostrarFila);
   loja.eventos.addEventListener("partidas", mostrarNumeroPuzzles);
   mostrarNumeroPuzzles();
+  porNomesNosIcones();
   window.addEventListener("hashchange", navegar);
-  botaoUltima.addEventListener("click", abrirUltima);
   botaoSincronizar.addEventListener("click", sincronizar);
   darSinalDeVida();
   setInterval(darSinalDeVida, MS_ENTRE_SINAIS_DE_VIDA);

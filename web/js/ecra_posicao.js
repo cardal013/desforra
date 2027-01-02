@@ -47,11 +47,11 @@ export function ecraPosicao(raiz) {
   const botaoAcabar = criar("button", { class: "principal", onclick: acabarCorrecao }, t`Analisar esta posição`);
 
   const painelAnalise = criar("div", { class: "parte-posicao" },
-    criar("div", { class: "treinador treinador-fixo a-explicar" }, criar("img", { src: "treinador.svg", alt: "", width: 78, height: 84 }), criar("div", { class: "fala" }, texto)),
+    criar("div", { class: "treinador treinador-fixo a-explicar" }, criar("div", { class: "fala" }, texto)),
     melhores,
     lista,
     criar("div", { class: "comandos comandos-posicao" },
-      botaoIcone(t`Início`, ICONES.inicio, () => irPara(0)),
+      botaoIcone(t`Início da partida`, ICONES.inicio, () => irPara(0)),
       botaoIcone(t`Jogada anterior`, ICONES.anterior, () => irPara(posicao.indice - 1)),
       botaoIcone(t`Próxima jogada`, ICONES.seguinte, () => irPara(posicao.indice + 1)),
       botaoIcone(t`Fim`, ICONES.fim, () => irPara(posicao.jogadas.length))),

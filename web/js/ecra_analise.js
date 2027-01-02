@@ -123,7 +123,7 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
   const botaoVoltar = criar("button", { onclick: () => irPara(indiceCorrigido ?? indice), hidden: true }, t`Voltar à partida`);
   const botaoMate = criar("button", { onclick: verMate, hidden: true, title: t`Ver no tabuleiro as jogadas até ao xeque-mate` });
   const fala = criar("div", { class: "fala" }, texto, criar("div", { class: "acoes-fala" }, botaoMate, botaoVoltar));
-  const treinador = criar("div", { class: "treinador treinador-fixo" }, criar("img", { src: "treinador.svg", alt: "", width: 78, height: 84 }), fala);
+  const treinador = criar("div", { class: "treinador treinador-fixo" }, fala);
   const linhasMotor = criar("div", { class: "linhas-motor" });
   const detalhesMotor = criar("details", { class: "detalhes-motor", hidden: true }, criar("summary", {}, t`Linhas do motor`), linhasMotor);
   const listaJogadas = criar("div", { class: "jogadas" });
@@ -158,7 +158,7 @@ export function ecraAnalise(raiz, identificador, jogadaInicial = null) {
         listas,
         grafico,
         criar("div", { class: "comandos" },
-          botaoIcone(t`Início`, ICONES.inicio, () => irPara(0)),
+          botaoIcone(t`Início da partida`, ICONES.inicio, () => irPara(0)),
           botaoIcone(t`Jogada anterior`, ICONES.anterior, recuar),
           botaoReproduzir,
           botaoIcone(t`Próxima jogada`, ICONES.seguinte, avancar),

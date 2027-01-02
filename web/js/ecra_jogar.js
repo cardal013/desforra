@@ -74,7 +74,7 @@ export function ecraJogar(raiz) {
     criar("i", { class: `cor ${cor}` }), cor === "brancas" ? t`Brancas` : t`Pretas`));
   const botaoAvaliar = acaoSecundaria(t`Analisar jogadas`, ICONES.balanca, alternarAnalise);
   const texto = criar("div", { class: "texto-fala" });
-  const treinador = criar("div", { class: "treinador treinador-fixo a-explicar" }, criar("img", { src: "treinador.svg", alt: "", width: 78, height: 84 }), criar("div", { class: "fala" }, texto));
+  const treinador = criar("div", { class: "treinador treinador-fixo a-explicar" }, criar("div", { class: "fala" }, texto));
   const precisoes = criar("div", { class: "precisao-do-jogo fraco" });
   const botaoIrParaGuardada = acaoSecundaria(t`Ir para a posição`, ICONES.regressar, irParaPosicaoGuardada);
 
@@ -92,7 +92,7 @@ export function ecraJogar(raiz) {
         listaJogadas,
         precisoes,
         criar("div", { class: "comandos" },
-          botaoIcone(t`Início`, ICONES.inicio, () => irPara(0)),
+          botaoIcone(t`Início da partida`, ICONES.inicio, () => irPara(0)),
           botaoIcone(t`Jogada anterior`, ICONES.anterior, recuar),
           botaoIcone(t`Próxima jogada`, ICONES.seguinte, avancar),
           botaoIcone(t`Fim`, ICONES.fim, () => irPara(jogadas.length)),

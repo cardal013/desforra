@@ -12,6 +12,11 @@ import { Tabuleiro } from "./tabuleiro.js";
 import { t } from "./idioma.js";
 
 const MS_ATE_O_ADVERSARIO_JOGAR = 450;
+const CHAVE_ULTIMA_ABERTURA = "ultima-abertura";
+
+export function ultimaAberturaEstudada() {
+  return ABERTURAS.find(({ id }) => id === localStorage.getItem(CHAVE_ULTIMA_ABERTURA)) ?? null;
+}
 
 export function jogadasDaAbertura(abertura) {
   const jogo = new Chess();
@@ -78,6 +83,7 @@ function mostrarGrelha(raiz, pasta = null) {
 const COMO_AVANCAR = t`Avança com os botões ou com as setas do teclado. A seta verde mostra a jogada seguinte.`;
 
 function mostrarAbertura(raiz, abertura) {
+  localStorage.setItem(CHAVE_ULTIMA_ABERTURA, abertura.id);
   const jogadas = jogadasDaAbertura(abertura);
   const pasta = PASTAS.find(({ id }) => id === abertura.pasta);
   const minhaLetra = letraDaCor(abertura.cor);

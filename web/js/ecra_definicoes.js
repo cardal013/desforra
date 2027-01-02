@@ -70,7 +70,7 @@ async function irBuscarPartidas() {
 }
 
 export function ecraDefinicoes(raiz) {
-  const { formulario, chesscom } = criarFormulario(t`Guardar e ir buscar partidas`, () => { location.hash = "#partidas"; });
+  const { formulario, chesscom } = criarFormulario(t`Guardar e ir buscar partidas`, () => { location.hash = "#inicio"; });
   formulario.classList.add("painel");
   formulario.prepend(criarEscolhaDeIdioma());
   raiz.append(criar("h1", {}, t`Definições`), formulario);

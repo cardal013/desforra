@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { habitoEntrePartidas } from "../web/js/estatisticas.js";
 import { contasDoRating, diaDaPartida, diasComPartidas, errosAPressa, jogoQueFugiu, partidasComRating, resumirDia } from "../web/js/resumo.js";
 
 const segundos = (texto) => new Date(texto).getTime() / 1000;
@@ -64,4 +65,12 @@ test("as médias do rating são por partida, por vitória e por derrota", () => 
   const variacoes = new Map([["a", 8], ["b", 9], ["c", 7], ["d", -8]]);
   assert.deepEqual(contasDoRating(partidas, variacoes), { total: 16, porPartida: 4, porVitoria: 8, porDerrota: -8 });
   assert.equal(contasDoRating(partidas.slice(0, 1), variacoes).porDerrota, null);
+});
+
+test("o hábito entre partidas só conta as seguidas e precisa de muitas", () => {
+  const seguidas = (resultados) => resultados.map((resultado, i) => ({ resultado, data: i * 600 }));
+  const perdeDepoisDeGanhar = Array.from({ length: 44 }, (_, i) => (i % 2 === 0 ? "vitoria" : "derrota"));
+  assert.deepEqual(habitoEntrePartidas(seguidas(perdeDepoisDeGanhar)), { depoisDe: "vitoria", pontos: 0 });
+  assert.equal(habitoEntrePartidas(seguidas(perdeDepoisDeGanhar.slice(0, 20))), null);
+  assert.equal(habitoEntrePartidas(perdeDepoisDeGanhar.map((resultado, i) => ({ resultado, data: i * 7200 }))), null);
 });

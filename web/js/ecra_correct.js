@@ -220,7 +220,7 @@ function mostrarSessao(raiz, { nome, problemas, continuar, sair }) {
     criar("section", { class: "painel puzzle" },
       criar("header", { class: "cabecalho-revisao" }, botaoSair, criar("h1", {}, nome), criarBotaoSom()),
       criar("div", { class: "fila avanco-puzzles" }, pontos, contagem),
-      criar("div", { class: "treinador" }, criar("img", { src: "treinador.svg", alt: "", width: 78, height: 84 }), criar("div", { class: "fala" }, texto)),
+      criar("div", { class: "treinador" }, criar("div", { class: "fala" }, texto)),
       origem,
       botoes)));
   raiz.append(mesa);

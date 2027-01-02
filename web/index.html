@@ -11,22 +11,25 @@
 </head>
 <body>
   <nav id="menu">
-    <a class="marca" href="#partidas"><img src="icone.svg" alt="" width="30" height="30"><span>Desforra</span></a>
-    <button id="ultima-partida" class="principal">Última partida</button>
-    <a href="#partidas">Partidas</a>
-    <a href="#resumo">Resumo do dia</a>
-    <a href="#outros">Review Other Games</a>
-    <a href="#jogar">Jogar sozinho</a>
-    <a href="#study">Study</a>
-    <a href="#correct">Correct yourself <span id="numero-puzzles" class="contador" hidden></span></a>
-    <a href="#padroes">Padrões</a>
-    <a href="#feedback">Feedback</a>
-    <a href="#definicoes">Definições</a>
+    <a class="marca" href="#inicio"><img src="icone.svg" alt="" width="32" height="32"><span>Desforra</span></a>
+    <a href="#inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Início</span></a>
+    <small>As minhas partidas</small>
+    <a href="#partidas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Partidas</span></a>
+    <a href="#resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span>Resumo do dia</span></a>
+    <a href="#padroes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-11"/></svg><span>Padrões</span></a>
+    <small>Treinar</small>
+    <a href="#correct"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 12h.01"/></svg><span>Correct yourself</span><b id="numero-puzzles" class="contador" hidden></b></a>
+    <a href="#study"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></svg><span>Study</span></a>
+    <a href="#jogar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M9 10h6M10.5 10c0 4-1 6-3.5 8h10c-2.5-2-3.5-4-3.5-8M6 21h12"/></svg><span>Jogar sozinho</span></a>
+    <small>Outros</small>
+    <a href="#outros"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12M15 15l5 5"/></svg><span>Review Other Games</span></a>
     <div class="fundo-menu">
       <div id="estado-fila" hidden><span></span><progress max="1" value="0"></progress></div>
-      <button id="atualizar-app" class="principal" hidden>Atualizar a app</button>
-      <button id="sincronizar" hidden>Sincronizar</button>
+      <button id="atualizar-app" class="principal" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Atualizar a app</span></button>
+      <button id="sincronizar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L4 8M4 4v4h4M4 13a8 8 0 0 0 14 5l2-2M20 20v-4h-4"/></svg><span>Sincronizar</span></button>
     </div>
+    <a href="#feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>Feedback</span></a>
+    <a href="#definicoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4"/></svg><span>Definições</span></a>
   </nav>
   <main id="ecra"></main>
   <div id="avisos" role="status" aria-live="polite"></div>
